@@ -13,6 +13,10 @@ static struct {
     struct SaPending queue[8],emitted,attached;
     float x,z;
     float offset[3];
+    float right[3],forward[3];
+    int twist;
+    float last_root[3],blade_slide;
+    bool catching_up;
     uint16_t hunter_yaw,monster_yaw;
     bool grab;
 } power_state;
@@ -108,6 +112,8 @@ static void resolve_hits(Word a){
         if(!monster(a,m))continue;
         c->live=false;
         if(!i)wind_hit();
+        if(!i)sa_signal(AV_PAD_HIT,a,c->node,(float)c->row,0);
+        else if(c->row==6)sa_signal(AV_PAD_SHELL,a,c->row,0,0);
         struct SaTarget t={m,U(m,0x1428),U(m,0x494),U(m,0x498)};
         const struct Impact *h=i?bursts+c->row:impacts+c->row;
         if(i)BYTE(record,0x3025)=0;

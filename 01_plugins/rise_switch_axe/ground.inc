@@ -206,9 +206,31 @@ static void recover_idle(Word a){
     PlayMotion fn=(PlayMotion)(uintptr_t)U(U(a,0),0xc4);
     fn(a,0,U(a,0x3328)?5020:5001,0x81,8.f,0.f,1.f);
 }
+/* Sunbreak PushDisable, restricted to the hunter/monster pair currently
+ * latched. Keep earlier contributions, terrain, damage and other contacts. */
+static Call next_latch_push;
+static Word latch_push(Word manager,Word a,Word m,Word d){
+    const struct SaTarget *target=&power_state.attached.target;
+    if(!m||m!=target->ptr||a!=power_state.owner||!owns_ground(a)||
+       !attached_node(combat.node->id)||!same_monster(a,*target))
+        return next_latch_push(manager,a,m,d);
+    float x=F(a,0x1040),z=F(a,0x1048);
+    Word result=next_latch_push(manager,a,m,d);
+    F(a,0x1040)=x;F(a,0x1048)=z;
+    return result;
+}
+static void install_latch_push(void){
+    if(next_latch_push)return;
+    Word site=base+0x17cf40;
+    if((U(site,0)==0xe92d4ff0&&U(site,4)==0xe28db01c)||
+       (U(site,0)==0xe51ff004&&U(site,4)&&!(U(site,4)&3)))
+        forge_hook_create((void*)site,(void*)latch_push,(void**)&next_latch_push);
+    if(!next_latch_push)forge_log(2,"[rise-sa] latch push hook unavailable");
+}
 static void ground_event(unsigned event,const RiseContext *ctx){
     if(event==RISE_ENTER){
         combat.options=ctx->options;
+        install_latch_push();
         install_talents();
         ensure_shapes();
         install_escape_root();
@@ -373,6 +395,7 @@ static unsigned play(Word a,unsigned id,float start,unsigned blend,bool paid){
     combat.node=s;
     wire.pending=0;
     if(!same)sa_signal(AV_BEGIN,a,s->mid,start,0);
+    sa_signal(AV_PAD_NODE,a,id,0,0);
     wire_enter(a,id,from);
     combat.next_hit=combat.sub=combat.spent=0;
     if(id!=4067)combat.since_x=0.f;

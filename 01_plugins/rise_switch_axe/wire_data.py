@@ -60,11 +60,11 @@ def snapshot(src,out,rows,write):
                             t,EDGES[t],integer(e['timing'][4])])
     write(out/'虫技起手窗口.csv','节点 顺序 引用 Cmd 替换条件 武器条件 预输入 开始 截止 原目标 技号掩码 混合',windows)
     timing=[]
-    for i in [4134,4135,4218,4219,4220,4221,4222,4227,4230,4232,4238,4239,4305,4306,4371,4372,
+    for i in [4073,4074,4128,4134,4135,4218,4219,4220,4221,4222,4227,4230,4232,4238,4239,4305,4306,4371,4372,
               4450,4451,4453,4454,4460,4462,4464,4465,4466,4467]:
         for k,a in active(rows[i]):
             if k.endswith(('HunterWireCreate','HunterWireDetach','AccelSet','DamageReflex','DamageReduce',
-                           'HyperArmorSetTimer','MutekiTimer','SetNoUseSlashGuage','ReloadBottle','ReduceSlashGauge',
+                           'HyperArmorSetTimer','SuperArmorSetTimer','MutekiTimer','SetNoUseSlashGuage','ReloadBottle','ReduceSlashGauge',
                            'SetBottleAwakeGaugeMax','CreateShell000','ActionAngleSpeed','ActionAngle')):
                 timing.append([i,k,' '.join(f'{q}={v}' for q,v in a.items() if not q.startswith(('v0_','v1_')))])
     write(out/'虫技动作事件.csv','节点 事件 参数',timing)
@@ -85,6 +85,16 @@ def generate(dest):
                           ('DRAIN_TIME','_ElementCounterReduceTime'),('DRAIN_VALUE','_ElementCounterReduceValue')]:
             value,=[float(r['原值']) for r in load('斩斧参数') if r['字段']==raw]
             out.write(f'#define SA_{field} {integer(value)}u\n')
+        events_all=load('虫技动作事件')
+        for label,node,kind in [('COMP',4073,'DamageReduce'),('COMP_LIGHT',4074,'SuperArmorSetTimer'),
+                                ('SWEEP',4128,'HyperArmorSetTimer'),('SUCCESS_INV',4465,'MutekiTimer'),
+                                ('SUCCESS',4465,'DamageReduce'),('WAIT',4466,'DamageReduce'),
+                                ('RELEASE',4467,'DamageReduce'),('RELEASE_ARMOR',4467,'HyperArmorSetTimer')]:
+            event,=[e for e in events_all if e['节点']==str(node) and e['事件'].endswith(kind)]
+            args={k:integer(float(n)) for k,n in (t.split('=') for t in event['参数'].split())}
+            start=args['_AddFrame']+(24 if node==4467 else 0)
+            out.write(f'#define SA_{label}_START {start}u\n#define SA_{label}_END {start+args["_AddTime"]}u\n')
+            if '_ReduceRate' in args:out.write(f'#define SA_{label}_RATE {args["_ReduceRate"]}u\n')
         # Full zero-sum finisher launches with a short armored recoil.
         events=[e for e in load('虫技动作事件') if e['节点']=='4134']
         def recoil(kind):

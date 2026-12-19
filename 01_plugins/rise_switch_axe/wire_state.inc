@@ -37,7 +37,7 @@ static void reset_wire(void){
     wire.close=0;
 }
 static Call damage_orig,hp_orig,flinch_orig,armor_orig;
-static Word armor_actor,debit_actor;
+static Word armor_actor,light_actor,debit_actor;
 static unsigned reduction;
 static Word sa_guard_hp(Word a,Word value,Word c,Word d){
     int change=(int)value;
@@ -49,7 +49,7 @@ static Word sa_guard_hp(Word a,Word value,Word c,Word d){
     return hp_orig(a,value,c,d);
 }
 static Word sa_guard_flinch(Word a,Word b,Word c,Word d){
-    return a&&a==armor_actor?1:flinch_orig(a,b,c,d);
+    return a&&(a==armor_actor||a==light_actor)?1:flinch_orig(a,b,c,d);
 }
 static Word sa_guard_armor(Word a,Word type,Word c,Word d){
     if(a&&a==armor_actor)switch(type){
@@ -65,7 +65,7 @@ static Word sa_damage(Word a,Word b,Word c,Word d){
     unsigned id=combat.node->id;
     bool counter=id==4464&&f<=35.f&&front_packet(a);
     bool step=id==4450||id==4451||id==4453||id==4454;
-    bool ignore=(step&&f<SA_INV_2)||((id==4218||id==4219)&&f<SA_INV_3)||(id==4465&&f<10.f);
+    bool ignore=(step&&f<SA_INV_2)||((id==4218||id==4219)&&f<SA_INV_3)||(id==4465&&f<SA_SUCCESS_INV_END);
     if(ignore){
         if(step)hone(a);
         BYTE(a,0x31e0)=0;
@@ -73,21 +73,31 @@ static Word sa_damage(Word a,Word b,Word c,Word d){
         return damage_orig(a,b,c,d);
     }
     bool gambit=(id==4221||id==4222)&&f<SA_ARMOR_0;
-    bool armed=id==4464&&f<59.f;
-    bool success=id==4465&&f<90.f;
+    bool armed=id==4464&&f<SA_RELEASE_END;
+    bool success=id==4465&&f<SA_SUCCESS_END;
+    /* Both compression stages use MOT151 and keep its absolute clock.
+     * Only light flinch resistance survives the startup reduction. */
+    bool compress=(id==4073||id==4074)&&f<SA_COMP_END;
+    bool light=id==4074&&f>=SA_COMP_LIGHT_START&&f<SA_COMP_LIGHT_END;
+    bool sweep=(id==4128||id==4130)&&f>=SA_SWEEP_START&&f<SA_SWEEP_END;
     bool recoil=id==4134&&f<SA_RECOIL_TIME;
-    /* The constraint has damage reduction, but only the long launch
-     * has a HyperArmorSetTimer. Keep native stagger on the blade. */
+    /* Stick protection belongs to the attached state. The independent
+     * DamageReduce timers do not grant or delimit hit resistance. */
+    bool bound=attached_node(id);
     bool stick=(id==4132&&f<SA_STICK_START_GUARD)||(id==4133&&f<SA_STICK_LOOP_GUARD);
-    if(!gambit&&!armed&&!success&&!recoil&&!stick)return damage_orig(a,b,c,d);
+    if(!gambit&&!armed&&!success&&!recoil&&!bound&&!compress&&!light&&!sweep)return damage_orig(a,b,c,d);
     if(counter)wire.counter_in=true;
-    Word old=armor_actor,prev=debit_actor;
+    Word old=armor_actor,prev=debit_actor,old_light=light_actor;
     unsigned before=H(a,0x13d6),last=reduction;
-    armor_actor=(gambit||recoil||counter||(armed&&f>=24.f))?a:0;
-    debit_actor=a;
-    reduction=stick?SA_STICK_RATE:recoil?SA_RECOIL_RATE:gambit?SA_RATE_0:50;
+    bool release=armed&&f>=SA_RELEASE_ARMOR_START&&f<SA_RELEASE_ARMOR_END;
+    armor_actor=(bound||gambit||recoil||counter||release||compress||sweep)?a:0;
+    light_actor=light?a:0;
+    reduction=stick?SA_STICK_RATE:recoil?SA_RECOIL_RATE:gambit?SA_RATE_0:
+              compress?SA_COMP_RATE:success?SA_SUCCESS_RATE:
+              armed?(f<SA_WAIT_END?SA_WAIT_RATE:SA_RELEASE_RATE):0;
+    debit_actor=reduction?a:0;
     Word ret=damage_orig(a,b,c,d);
-    armor_actor=old;debit_actor=prev;reduction=last;
+    light_actor=old_light;armor_actor=old;debit_actor=prev;reduction=last;
     forge_log(1,"[rise-sa] defend node=%u f=%u front=%u type=%u hp=%u->%u",id,(unsigned)f,counter,type,before,H(a,0x13d6));
     return ret;
 }

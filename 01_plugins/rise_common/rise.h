@@ -11,7 +11,7 @@ typedef struct { uint16_t slot, frames; } RiseClip;
 struct SaHud { Word live,sword,charge,limit; float high,assist,free_sword; };
 extern struct SaHud sa_hud;
 float sa_rail_fraction(Word actor);
-enum { AV_BIND, AV_CLEAR, AV_BEGIN, AV_MOTION, AV_END, AV_FRAME, AV_SWING, AV_CAST, AV_HIGH, AV_BURST, AV_MARK, AV_SWAP, AV_AIKI, AV_THRUST_CONTACT };
+enum { AV_BIND, AV_CLEAR, AV_BEGIN, AV_MOTION, AV_END, AV_FRAME, AV_SWING, AV_CAST, AV_HIGH, AV_BURST, AV_MARK, AV_SWAP, AV_AIKI, AV_THRUST_CONTACT, AV_PAD_NODE, AV_PAD_HIT, AV_PAD_SHELL };
 void sa_signal(unsigned what,Word a,unsigned id,float frame,const float *pos);
 enum { RISE_OK, RISE_BAD_ABI, RISE_BAD_WEAPON, RISE_DUPLICATE, RISE_UNSUPPORTED, RISE_LATE };
 enum { RISE_ENTER, RISE_AREA, RISE_SWAP, RISE_LAND, RISE_EXIT, RISE_TICK };

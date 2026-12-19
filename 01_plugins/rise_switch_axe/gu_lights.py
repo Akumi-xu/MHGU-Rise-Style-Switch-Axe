@@ -124,7 +124,10 @@ def append(members,requests,metadata):
                    ('aiki',cross,(75,186,255),1.52,4,11,249),
                    ('return',halo,mint,.65,3,11,186),
                    ('beacon',sprite((core,(149,149)),(haze,(168,168),(128,128),0,.38)),mint,.29,21,13,246),
-                   ('vapor',vapor,(138,172,192),.78,5,8,157)])
+                   ('vapor',vapor,(163,185,198),1.08,5,8,179),
+                   # Private burst masks keep normal and short releases unchanged.
+                   ('pressure',shock,sun,1.94,5,14,248),
+                   ('overload',detonate,ice,2.07,7,20,255)])
     def put(name,kind,blob):members[name,kind]=(len(blob)|0x40000000,bytes(blob))
     for i,(tag,mask,color,size,keep,fade,alpha) in enumerate(shapes):
         path='effect/rise_sa/'+tag

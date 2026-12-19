@@ -1,4 +1,7 @@
 ﻿节点,事件,参数
+4073,PlayerFsm2ActionDamageReduce,_AddFrame=0.0 _AddTime=72.0 _ReduceRate=70
+4074,PlayerFsm2ActionSuperArmorSetTimer,_AddFrame=70.0 _AddTime=184.0
+4128,PlayerFsm2ActionHyperArmorSetTimer,_AddFrame=60.0 _AddTime=40.0
 4134,PlayerFsm2AccelSet,"Accel=[0.0, 0.20000000298023224, -0.10995599627494812] AccelResist=[0.0, -0.005412000231444836, 0.0] _type=2 _CoordType=0 _ApplyFrame=0.0"
 4134,SlashAxeCreateShell000,_Type=2 _DamageType=2
 4134,PlayerFsm2ActionDamageReduce,_AddFrame=0.0 _AddTime=20.0 _ReduceRate=20

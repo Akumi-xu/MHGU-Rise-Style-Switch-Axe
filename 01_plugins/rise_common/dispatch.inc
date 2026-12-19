@@ -200,6 +200,8 @@ EXPORT void forge_onUpdate(float dt){
         }
         if(FIELD(Word,base,0x2e8760)==0xebfe6a9e&&morph_weapon_entry(0x2831e0,0xe92d4800,0xe3a0cc25))
             forge_hook_create((void*)(base+0x2831e0),(void*)sa_step,(void**)&native_step);
+        if(morph_weapon_entry(0x24e54,0xe92d4ff0,0xe24dd004))
+            forge_hook_create((void*)(base+0x24e54),(void*)sa_camera,(void**)&sa_camera_next);
         install_quest_arts();
         if(!arts_ready)forge_log(2,"[rise-sa] incompatible hunter arts, GU retained");
         install_scroll_redirection();

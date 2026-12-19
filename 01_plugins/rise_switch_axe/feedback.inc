@@ -48,9 +48,30 @@ static struct {
     unsigned veil_next;
     float veil_age;
     float f,jet,stop[2],marked;
-    bool motor,stance;
+    bool motor,stance,success_alt;
     struct Light lamps[18];
 } av;
+#include "sa_pad.h"
+/* GU owns the finite one-shot and the user's motor switch. No sustained
+ * command and no global stop that could cut off another game's cue. */
+static struct {float left;unsigned rank,sent;} pad_sa;
+static void sa_rumble(unsigned type,unsigned rank,float strength){
+    Word a=av.actor;
+    if(!type||!a||a!=ctx.actor||FIELD(uint8_t,a,ROLL_AREA)!=av.area||
+       FIELD(int16_t,a,0x13d6)<=0||rank<=pad_sa.sent||
+       (pad_sa.left>0.f&&rank<pad_sa.rank))return;
+    Word sound=FIELD(Word,base,0x1896f5c),addr=FIELD(Word,base,0x183cbfc);
+    if(!sound||!FIELD(uint8_t,sound,0x1c20)||!addr)return;
+    Word pad=FIELD(Word,addr,0);
+    if(!pad)return;
+    const uint32_t *wave=sa_waves[type];
+    const float gain[2]={strength,strength};
+    call(0xbac628,pad,0,(Word)(uintptr_t)wave,(Word)(uintptr_t)gain);
+    call(0xbac764,pad,0,0,0);
+    pad_sa.sent=pad_sa.rank=rank;
+    pad_sa.left=wave[2]*.075f; /* 200 Hz, four bytes per sample, 60 Hz simulation */
+    forge_log(1,"[rise-sa] rumble=%u rank=%u mot=%u",type,rank,av.mid);
+}
 static Draw sa_native_sprite;
 static const unsigned short light_uid[]={
 #define RISE_WIRE(id,path,uid,count) uid,
@@ -138,6 +159,62 @@ static bool field_valid(void){
     return av.actor&&av.actor==ctx.actor&&av.area==FIELD(uint8_t,av.actor,ROLL_AREA)&&
         av.manager==FIELD(Word,base,0x18509e8)&&av.manager==FIELD(Word,base,0x188a0d4);
 }
+/* MOT 151 has its own vibration track. Shell #2 and #5 can detonate
+ * after a handoff. Key those impulses to the shell, never the next clip. */
+static void (*sa_camera_next)(Word);
+static struct { float age,life,hz,x,y; unsigned row; float z; unsigned curve; } impulse;
+static void detonation_view(unsigned row){
+    if(row==2)impulse=(__typeof__(impulse)){0,24,8,.24f,1.15f,2,0,0};
+    else if(!impulse.life||impulse.row!=2||impulse.age>=6.f)
+        impulse=(__typeof__(impulse)){0,18,10,.16f,.86f,5,0,0};
+}
+static void motion_view(unsigned mid,float before,float f){
+    static const struct {
+        unsigned short mid,frame; float life,hz,x,y,z; unsigned curve;
+    } keys[]={
+#include "sa_vibration.h"
+    };
+    if(f<=before)return;
+    for(unsigned i=0;i<ARRAY_SIZE(keys);i++){
+        const __typeof__(*keys) *q=keys+i;
+        if(q->mid>mid)break;
+        if(q->mid!=mid||before>=q->frame||f<q->frame)continue;
+        /* Do not replace the much stronger delayed detonation on a handoff. */
+        if(impulse.life&&impulse.row<10&&impulse.age<impulse.life*.65f)continue;
+        impulse=(__typeof__(impulse)){0,q->life,q->hz,q->x,q->y,mid,q->z,q->curve};
+        forge_log(1,"[rise-sa] vibration mot=%u f=%u",mid,q->frame);
+    }
+}
+static bool sa_view_blocked(Word a,const float *from,const float *to){
+    typedef unsigned (*Ray)(Word,const float*,const float*,unsigned,float*,float*,unsigned,unsigned);
+    _Alignas(16) float hit[4]={0},normal[4]={0};
+    if(((Ray)(uintptr_t)(base+0x49d00))(a,from,to,av.area,hit,normal,0,16)!=1)return false;
+    float x=hit[0]-to[0],y=hit[1]-to[1],z=hit[2]-to[2];
+    return x*x+y*y+z*z>36.f;
+}
+static void sa_camera(Word cam){
+    sa_camera_next(cam);
+    if(!impulse.life||!field_valid()||FIELD(Word,cam,0x85c)!=av.actor)return;
+    float t=impulse.age,w=1.f-t/impulse.life;
+    if(impulse.curve==1)w*=w;
+    if(impulse.curve==2)w=1.f-hopper_sine((unsigned)((1.f-w)*16384.f));
+    if(impulse.curve==3)w=w*w*w*w;
+    w*=hopper_sine(16384u+(unsigned)(t*impulse.hz*(65536.f/60.f)));
+    unsigned yaw=FIELD(uint16_t,cam,0x9e4);
+    float x=14.f*impulse.x*w,z=14.f*impulse.z*w;
+    float co=hopper_sine(yaw+16384u),si=hopper_sine(yaw);
+    float d[3]={x*co+z*si,14.f*impulse.y*w,z*co-x*si};
+    _Alignas(16) float eye[4]={0},next[4]={0},aim[4]={0};
+    for(unsigned k=0;k<3;k++){
+        eye[k]=FIELD(float,cam,0x40+k*4);
+        next[k]=eye[k]+d[k];aim[k]=FIELD(float,cam,0x60+k*4)+d[k];
+    }
+    if(sa_view_blocked(av.actor,eye,next)||sa_view_blocked(av.actor,aim,next))return;
+    for(unsigned k=0;k<3;k++){
+        FIELD(float,cam,0x40+k*4)=next[k];FIELD(float,cam,0x60+k*4)=aim[k];
+    }
+    if(t<2.f)forge_log(1,"[rise-sa] camera shell=%u age=%u",impulse.row,(unsigned)t);
+}
 static void release_field(unsigned first,bool valid){
     for(unsigned i=first;i<FIELD_COUNT;i++){
         if(valid&&filaments[i].live)finish_silk(&filaments[i].obj);
@@ -166,7 +243,7 @@ static bool thrust_live(void){
 }
 static bool discharge_live(void){
     if(av.blast_left>0.f||thrust_live())return true;
-    return (av.mid==151&&av.f>=67.f&&av.f<106.f)||
+    return (av.mid==151&&av.f>=67.f&&av.f<151.f)||
            (av.mid==175&&av.f>=73.f&&av.f<97.f);
 }
 static void field_frame(float step,bool amped){
@@ -219,7 +296,7 @@ static void return_path(bool dive,const float *origin,float t,unsigned lane,floa
  * Use the immutable world centre supplied by emit_burst, not recoil pose. */
 static void burst_branch(float *at,unsigned lane,unsigned v,float t){
     float age=22.f-av.blast_left;
-    float radius=(av.finisher==2?174.f:143.f)*unit((age+2.f)/10.f);
+    float radius=(av.finisher==2?231.f:av.finisher==4?184.f:143.f)*unit((age+2.f)/10.f);
     float span=.52f+.48f*unit(av.blast_left/10.f);
     unsigned seed=(unsigned)(age/3.f)*71u+lane*113u+v;
     uint16_t theta=(uint16_t)(lane*32768u+(unsigned)(age*370.f)+
@@ -323,7 +400,7 @@ static bool draw_sa_strip(Word g,Word effect,Word resource){
 static void sa_draw_glow(Word g,Word r,Word p,Word out){
     Word e=FIELD(Word,g,8),resource=e?FIELD(Word,e,0xf4):0;
     bool owned=false;
-    if(resource)for(unsigned k=SW_SA_SHIFT;k<=SW_SA_VAPOR;k++)if(resource==shared_effect[k]){owned=true;break;}
+    if(resource)for(unsigned k=SW_SA_SHIFT;k<=SW_SA_OVERLOAD;k++)if(resource==shared_effect[k]){owned=true;break;}
     if(owned&&av.actor==ctx.actor&&av.actor&&av.area==FIELD(uint8_t,av.actor,ROLL_AREA)&&
         av.manager==FIELD(Word,base,0x18509e8)&&av.manager==FIELD(Word,base,0x188a0d4)){
         for(unsigned i=0;i<18;i++){
@@ -380,7 +457,7 @@ static void key_light(const struct FeedbackKey *q){
     float remaining=q->end?q->end-av.f:0.f;
     if(q->end&&remaining<=0)return;
     if(id<=3||id==100){
-        if(id==3&&(av.mid==164||av.mid==165))play_sa(SND_RECHARGE,0);
+        if(id==3&&(av.mid==164||av.mid==165)){sa_rumble(14,2,.7f);play_sa(SND_RECHARGE,0);}
         if(id==100){
             /* The GU axe clips below the floor on recovery. Keep the thrown
              * sparks at the contact, clear of the floor after the hit. */
@@ -403,7 +480,14 @@ static void key_light(const struct FeedbackKey *q){
     av.stop[slot]=q->end;
     illuminate(vent_light(id),pressure_joint(id),13,3+slot,0);
 }
+#include "hunter_voice.inc"
+static void body_note(unsigned id);
+static void success_note(void){
+    body_note(av.success_alt?SND_SUCCESS_ALT:SND_SUCCESS);
+    av.success_alt=!av.success_alt;
+}
 static void clock_keys(unsigned mid,float f){
+    effort_motion(av.actor,mid,av.f,f);
     /* Crossings, including accelerated frames and hit stop. */
     if((mid==164||mid==165)&&av.f<52.f&&f>=52.f)
         illuminate(SW_SA_BEACON,BODY,34,RETURN_LIGHT,0);
@@ -412,6 +496,14 @@ static void clock_keys(unsigned mid,float f){
         illuminate(SW_SA_SILK,WORLD,13,0,silk.tip);
         forge_log(1,"[rise-sa] step silk mot=%u wrist=%u",mid,silk.wrist);
     }
+    motion_view(mid,av.f,f);
+    /* One confirmation after the simultaneous shell and amp attack. */
+    if(mid==185&&av.f<2.f&&f>=2.f)success_note();
+    if(mid==184&&av.f<23.f&&f>=23.f)body_note(SND_COUNTER);
+    if((mid==157||mid==166)&&av.f<158.f&&f>=158.f)
+        illuminate(SW_SA_IGNITION,BLADE,13,0,0);
+    if(mid==180&&av.f<62.f&&f>=62.f)
+        illuminate(SW_SA_DISCHARGE,BLADE,12,0,0);
     if(mid==184&&av.f<13.f&&f>=13.f)illuminate(SW_SA_SILK,LOCK,13,0,0);
     if(mid==168&&av.f<43.f&&f>=43.f)illuminate(SW_SA_BEACON,BODY,21,RETURN_LIGHT,0);
     av.f=f;
@@ -446,6 +538,7 @@ static void travel_notes(Word a){
     for(unsigned i=0;i<2;i++){
         if((av.cast_notes&(1u<<i))||f<beats[row][i])continue;
         av.cast_notes|=1u<<i;
+        if(!i)sa_rumble(14,1,.38f);
         body_note(i?SND_PULL:SND_THREAD);
         if(i&&silk.kind&&silk_owner(a))illuminate(SW_SA_RETURN,WORLD,14,0,silk.tip);
         else illuminate(SW_SA_SILK,BODY,13,0,0);
@@ -555,7 +648,9 @@ static void book_notes(Word a,float step){
 }
 static void feedback_frame(Word a,float step){
     if(a!=av.actor||!a)return;
+    if(impulse.life&&(impulse.age+=step)>=impulse.life)impulse.life=0;
     if(av.manager!=FIELD(Word,base,0x18509e8)||av.manager!=FIELD(Word,base,0x188a0d4)){
+        impulse.life=0;
         av.blast_left=0.f;
         release_field(0,false);
         av.aiki_left=av.aiki_pose=0;
@@ -580,7 +675,13 @@ static void feedback_frame(Word a,float step){
     else close_token(2);
     if(av.stance&&(av.mid==182||av.f>=46.f))illuminate(SW_SA_GUARD,ELECTRIC,62,5,0);
     if(av.pulse>0.f)av.pulse-=step;
-    if(av.blast_left>0.f)av.blast_left-=step;
+    if(av.blast_left>0.f){
+        float prev=av.blast_left;
+        av.blast_left-=step;
+        /* Second front stays on the original contact through recoil. */
+        if(av.finisher==2&&prev>16.f&&av.blast_left<=16.f)
+            illuminate(SW_SA_PRESSURE,WORLD,19,0,av.blast_pos);
+    }
     av.latched=(av.mid==144||av.mid==145||av.mid==149)&&sa_latch_light(a,av.latch_pos);
     field_frame(step,sa_hud.high>0&&drawn);
     if((av.jet-=step)<=0){
@@ -591,6 +692,10 @@ static void feedback_frame(Word a,float step){
 }
 void sa_signal(unsigned what,Word a,unsigned id,float f,const float *world){
     if(what==AV_CLEAR||what==AV_BIND){
+        pad_sa=(__typeof__(pad_sa)){0};
+        impulse.life=0;av.success_alt=false;
+        effort.gap=0.f;
+        for(unsigned i=0;i<4;i++)effort.repeat[i]=0.f;
         if(a&&a==av.actor)motor(false);
         bool valid=a&&a==av.actor&&av.area==FIELD(uint8_t,a,ROLL_AREA);
         for(unsigned i=0;i<18;i++){
@@ -615,14 +720,31 @@ void sa_signal(unsigned what,Word a,unsigned id,float f,const float *world){
     if(!a||a!=av.actor)return;
     switch(what){
     case AV_END:motion_lights_off();av.stance=false;motor(false);av.mid=0;break;
-    case AV_FRAME:feedback_frame(a,f);break;
+    case AV_FRAME:
+        pad_sa.sent=0;
+        if(pad_sa.left>0.f)pad_sa.left-=f;
+        effort_tick(f);feedback_frame(a,f);break;
+    case AV_PAD_NODE:
+        sa_rumble(sa_pad_type(id,255),id==4465?5:4,1.f);break;
+    case AV_PAD_HIT:{
+        unsigned type=sa_pad_type(id,(unsigned)f);
+        /* The axe return ends Two-Staged Morph Slash with row 54.
+         * Preserve authored keys, accent only the confirmed second blow. */
+        if(!type&&f==54.f)sa_rumble(7,3,.85f);
+        else if(type)sa_rumble(type,3,1.f);
+        else sa_rumble(14,2,.7f);
+        break;
+    }
+    case AV_PAD_SHELL:sa_rumble(14,2,.42f);break;
     case AV_SWAP:
+        sa_rumble(14,1,.38f);
         av.swapping=true;av.confirm=false;av.book_age=0;
         av.veil_pending=true;av.veil_blue=id!=0;av.veil_next=48;
         body_note(SND_SWAP);
         illuminate(id?SW_SA_BOOKBLUE:SW_SA_BOOKRED,BODY,15,BOOK_LIGHT,0);
         break;
     case AV_AIKI:
+        sa_rumble(14,1,.38f);
         av.swapping=false;av.confirm=true;
         av.aiki_left=15;
         av.veil_pending=false;av.veil_next=48;
@@ -633,12 +755,16 @@ void sa_signal(unsigned what,Word a,unsigned id,float f,const float *world){
         illuminate(SW_SA_AIKI,BODY,15,BOOK_LIGHT,0);
         break;
     case AV_BEGIN:
+        effort.consumed=false;
         av.riposte_phase=id==185&&av.mid==184?av.f:24.f;
         {
             unsigned beats=((av.mid==117&&id==118)||(av.mid==144&&id==145))?av.beats:0;
             motion_lights_off();av.beats=beats;
         }
         av.mid=id;av.f=f;av.index=0;
+        /* A landing can bind directly on the impulse (F6) or enter
+         * after it (F20). Never replay old keys on other handoffs. */
+        motion_view(id,id==125&&f==20.f?5.f:f-0.01f,f);
         while(av.index<sizeof feedback_keys/sizeof *feedback_keys&&
               (feedback_keys[av.index].mid<id||(feedback_keys[av.index].mid==id&&feedback_keys[av.index].frame<f))){
             const struct FeedbackKey *q=feedback_keys+av.index++;
@@ -661,33 +787,50 @@ void sa_signal(unsigned what,Word a,unsigned id,float f,const float *world){
         av.stance=id==181||id==182;
         if(id==181&&f==0)play_sa(SND_BRACE,0);
         if(id==185){
-            play_sa(SND_SUCCESS,0);
+            if(f>=2.f)success_note();
             illuminate(SW_SA_RETORT,BODY,20,0,0);
             accent(SW_SA_PARRY,0,0.f);
         }
         clock_keys(id,f);
         break;
     case AV_CAST:
+        sa_rumble(14,1,.38f);
         illuminate(SW_SA_SILK,WORLD,12,0,world);
         accent(SW_SA_SPOOL,world,0.f);
         break;
     case AV_MOTION:if(id==av.mid)clock_keys(id,f);break;
     case AV_THRUST_CONTACT:
         play_sa(SND_CONTACT,0);break;
-    case AV_SWING:stroke(id);break;
+    case AV_SWING:sa_rumble(14,1,.38f);stroke(id);break;
     case AV_HIGH:{
         float at[3];joint_at(a,SURGE,at);
-        play_sa(SND_SURGE,0);illuminate(SW_SA_AWAKE,SURGE,22,0,0);
+        play_sa(SND_SURGE,0);
+        illuminate(SW_SA_AWAKE,SURGE,22,0,0);
         accent(SW_SA_FLUX,at,0.f);
         break;
     }
     case AV_BURST:
+        /* Child 4467 belongs to the release, not to the success branch.
+         * When success is already known in this tick, its key wins. */
+        if(id==7)sa_rumble(sa_pad_type(4467,255),4,1.f);
+        if(id==0||id==2)effort_play(a,av.mid,0,6,2);
         if(id==5)close_token(6);
-        if(id==7)play_sa(SND_COUNTER,world);
-        else if(id==6)play_sa(SND_FOLLOW,world);
+        /* Row 5 is queued by an actual dive contact. Its delayed burst
+         * may be outside the blade collider or in another motion already.
+         * Do not replay the weak contact tap when the shell hits. */
+        if(id==5)sa_rumble(15,4,1.f);
+        if(id==2||id==5)detonation_view(id);
+        if(id==6)play_sa(SND_FOLLOW,world);
         else {
-            unsigned pair=(id==0||id==2)?SND_DETONATE:SND_FINISH;
-            play_sa(pair,world);play_sa(pair+1,world);
+            unsigned pair=(id==0||id==2)?SND_DETONATE:id==5?SND_WYVERN:id==7?SND_COUNTER_BLAST:SND_FINISH;
+            /* The delayed target can leave the camera before detonation.
+             * Preserve the bearing, shorten only the audio distance. */
+            float near[3];
+            if(id==5){
+                joint_at(a,BODY,near);
+                for(unsigned k=0;k<3;k++)near[k]+=.25f*(world[k]-near[k]);
+                play_sa(pair,near);play_sa(pair+1,near);
+            }else{play_sa(pair,world);play_sa(pair+1,world);}
         }
         /* Row 7 is the release hit even on a miss. Only MOT 185
          * confirms the parry. Keep the compressed blast warm like its arc. */
@@ -695,7 +838,7 @@ void sa_signal(unsigned what,Word a,unsigned id,float f,const float *world){
             bool full=id==0||id==2;
             av.pulse=0.f;
             close_token(THRUST_LIGHT);
-            illuminate(SW_SA_BLAST,WORLD,22,0,world);
+            illuminate(id==2?SW_SA_OVERLOAD:SW_SA_BLAST,WORLD,id==2?27:22,0,world);
             if(full){
                 av.finisher=id;av.blast_left=22.f;
                 for(unsigned k=0;k<3;k++)av.blast_pos[k]=world[k];
@@ -707,11 +850,15 @@ void sa_signal(unsigned what,Word a,unsigned id,float f,const float *world){
             break;
         }
         if(id==4){
-            illuminate(SW_SA_IGNITION,WORLD,17,0,world);
+            av.finisher=4;av.blast_left=22.f;
+            for(unsigned k=0;k<3;k++)av.blast_pos[k]=world[k];
+            illuminate(SW_SA_PRESSURE,WORLD,19,0,world);
+            illuminate(SW_SA_IGNITION,BLADE,17,0,0);
             illuminate(SW_SA_DISCHARGE,WORLD,16,0,world);
             accent(SW_SA_IMPACT,world,0.f);
             break;
         }
+        if(id==7)illuminate(SW_SA_BLAST,WORLD,18,0,world);
         illuminate(id==7?SW_SA_SILK:id==6?SW_SA_PULSE:SW_SA_BLAST,WORLD,id==6?11:23,0,world);
         if(id==5){
             illuminate(SW_SA_RING,WORLD,19,0,world);

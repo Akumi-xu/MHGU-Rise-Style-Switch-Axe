@@ -139,6 +139,9 @@ if __name__=='__main__':
         from import_common import generate
         generate(run)
         sys.path.insert(0,str(SA))
+        from feedback_source import camera_tracks,pad_tracks
+        pad_tracks(run)
+        camera_tracks(run)
         from wire_data import generate as wire_tables
         wire_tables(run/"sa_wire.h")
         from aerial_data import generate as air_tables

@@ -11,8 +11,14 @@ void forge_log(int level,const char *msg,...){(void)level;(void)msg;}
 static Word hp(Word a,Word value,Word c,Word d){return 0u-value;}
 static Word packet(Word a,Word b,Word c,Word d){
     (void)b;(void)c;(void)d;
+    if(combat.node->id==4465&&BYTE(a,0x31e0))return sa_guard_hp(a,(Word)-20,0,1);
+    if(combat.node->id==4073||combat.node->id==4074||combat.node->id==4128||combat.node->id==4130){
+        unsigned flags=armor_actor==a?200:light_actor==a?100:0;
+        return flags+sa_guard_hp(a,(Word)-20,0,1);
+    }
     if(attached_node(combat.node->id)){
-        if(armor_actor)return 999;
+        if(BYTE(a,0x3216)==25)return !armor_actor&&!debit_actor?77:999;
+        if(armor_actor!=a||!sa_guard_flinch(a,0,0,0)||!sa_guard_armor(a,2,0,0))return 999;
         return sa_guard_hp(a,(Word)-25,0,1);
     }
     return !BYTE(a,0x31e0)?0:armor_actor==a?100-reduction:100;
@@ -69,6 +75,14 @@ unsigned test(unsigned unused){
     EXPECT(!accepts_wire_press(&axe,WYVERN,wire_gate(4193,WYVERN,0)));
     EXPECT(!accepts_wire_press(&idle,WYVERN,wire_gate(4134,WYVERN,0)));
     EXPECT(accepts_wire_press(&idle,WYVERN,wire_gate(4164,WYVERN,36)));
+    EXPECT(check(4073,0,0)==206&&check(4073,69,0)==206);
+    EXPECT(check(4074,70,0)==206&&check(4074,71,0)==206);
+    EXPECT(check(4074,72,0)==120&&check(4074,253,0)==120&&check(4074,254,0)==20);
+    EXPECT(check(4128,59,0)==20&&check(4128,60,0)==220&&check(4128,97,0)==220);
+    EXPECT(check(4130,99,0)==220&&check(4130,100,0)==20);
+    EXPECT(!armor_actor&&!debit_actor&&!light_actor);
+    EXPECT(check(4464,23,16385)==100&&check(4464,24,16385)==50&&!wire.counter_in);
+    EXPECT(check(4465,89,0)==10&&check(4465,90,0)==20);
     EXPECT(check(4221,179,0)==70&&check(4222,180,0)==100);
     EXPECT(wire_step_node(false,16384)==4451&&wire_step_node(false,-16384)==4450);
     EXPECT(wire_step_node(true,16384)==4453&&wire_step_node(true,-16384)==4454);
@@ -83,7 +97,11 @@ unsigned test(unsigned unused){
     EXPECT(check(4464,35,-16384)==50&&wire.counter_in);
     EXPECT(check(4464,36,0)==50&&!wire.counter_in);
     EXPECT(check(4464,59,0)==100&&!wire.counter_in);
-    EXPECT(check(4465,9,0)==0&&check(4465,10,0)==100);
+    EXPECT(check(4465,9,0)==0&&check(4465,10,0)==10);
+    BYTE(0x40000,0x3216)=25;
+    EXPECT(check(4133,173,0)==77);
+    BYTE(0x40000,0x3216)=1;
+    EXPECT(check(4133,173,0)==20&&!armor_actor&&!debit_actor);
     EXPECT(check(4132,0,0)==20&&check(4132,91.9f,0)==20&&check(4132,92,0)==25);
     EXPECT(check(4133,0,32768)==20&&check(4133,179,0)==20&&check(4133,222,0)==25);
     EXPECT(check(4141,0,0)==25&&!debit_actor&&!armor_actor);
