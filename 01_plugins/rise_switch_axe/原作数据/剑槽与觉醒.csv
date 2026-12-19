@@ -1,0 +1,266 @@
+﻿节点,MOT,FSM名称,本段剑槽变化,过渡已支付时,命中来源,命中帧或相对延迟,动作值,每击觉醒,强化每击觉醒,全中觉醒,强化全中觉醒
+238,11,esc_left,0,,,,,0,0,0,0
+239,12,esc_right,0,,,,,0,0,0,0
+240,10,esc_front,0,,,,,0,0,0,0
+243,13,esc_back,0,,,,,0,0,0,0
+291,14,回避後歩きつなぎ前,0,,,,,0,0,0,0
+293,15,回避後歩きつなぎ後,0,,,,,0,0,0,0
+296,319,atk_axe_start,0,,,,,0,0,0,0
+299,302,atk_axe_side_main_to_change,-4,,,,,0,0,0,0
+302,319,atk_axe_start_replace,0,,,,,0,0,0,0
+528,76,main,0,,,,,0,0,0,0
+529,74,start,0,,,,,0,0,0,0
+531,78,land_big,0,,,,,0,0,0,0
+537,79,land_big_run ,0,,,,,0,0,0,0
+538,8,stop,0,,,,,0,0,0,0
+539,8,stop,0,,,,,0,0,0,0
+540,77,land_small,0,,,,,0,0,0,0
+542,77,land_small_run,0,,,,,0,0,0,0
+553,75,escape_jump_atk,0,,,,,0,0,0,0
+555,76,escape_jump_atk_loop,0,,,,,0,0,0,0
+559,77,land_small_run,0,,,,,0,0,0,0
+561,77,land_small ,0,,,,,0,0,0,0
+562,8,stop,0,,,,,0,0,0,0
+563,8,stop,0,,,,,0,0,0,0
+564,79,land_big_run ,0,,,,,0,0,0,0
+566,78,land_big ,0,,,,,0,0,0,0
+797,4,main_loop,0,,,,,0,0,0,0
+1884,8,atk_run_end_main,0,,,,,0,0,0,0
+1887,5,atk_run_start_main,0,,,,,0,0,0,0
+1890,7,start_right_90,0,,,,,0,0,0,0
+1891,6,start_left_90,0,,,,,0,0,0,0
+2937,615,esc_front,0,,,,,0,0,0,0
+2938,616,esc_right,0,,,,,0,0,0,0
+2939,618,esc_back,0,,,,,0,0,0,0
+2940,617,esc_left,0,,,,,0,0,0,0
+2946,619,ustusemi_A_batto,0,,,,,0,0,0,0
+2947,619,ustusemi_B_batto,0,,,,,0,0,0,0
+2953,354,atk_axe_swing_change_to_axe_rush,0,,,,,0,0,0,0
+2954,355,atk_axe_swing_change_to_axe_rush_front,0,,,,,0,0,0,0
+3985,110,reload_main,40,,,,,0,0,0,0
+3986,121,reload_end,0,,,,,0,0,0,0
+3993,26,sword_esc_left,0,,,,,0,0,0,0
+3994,25,sword_esc_front_chain,0,,,,,0,0,0,0
+3995,27,sword_esc_right,0,,,,,0,0,0,0
+4004,28,sword_esc_back,0,,,,,0,0,0,0
+4013,31,sword_esc_front,0,,,,,0,0,0,0
+4041,120,change_sword_main,0,,,,,0,0,0,0
+4042,111,atk_sword_front_main,-4,不重复扣除,近战 10,38,32,5,6.5,5,6.5
+4043,323,atk_sword_front_to_change,0,,,,,0,0,0,0
+4044,111,atk_sword_change_front,-4,不重复扣除,近战 10,38,32,5,6.5,5,6.5
+4045,302,atk_axe_side_main_to_change,-4,,,,,0,0,0,0
+4046,316,atk_axe_side_main_to_change_front,-4,,,,,0,0,0,0
+4047,347,move_to_front,-4,,,,,0,0,0,0
+4048,303,atk_axe_up_to_change,-4,,,,,0,0,0,0
+4049,330,atk_sword_two_to_front,-4,,,,,0,0,0,0
+4050,326,atk_sword_up_left_to_front,-4,,,,,0,0,0,0
+4051,326,atk_sword_change_two_main_to_front,-4,,,,,0,0,0,0
+4054,359,atk_sword_counter_to_front,-4,,,,,0,0,0,0
+4055,330,atk_axe_kumo_to_change,-4,,,,,0,0,0,0
+4056,114,atk_sword_two_main,-4,不重复扣除,近战 21,44,28,5,6.5,5,6.5
+4056,114,atk_sword_two_main,同段,,近战 22,68,36,10,13.0,10,13.0
+4057,333,atk_sword_wait_to_two,-4,不重复扣除,,,,0,0,0,0
+4058,327,atk_sword_change_two_main_to_two,-4,,近战 41,20,20,7,9.1,7,9.1
+4059,322,atk_sword_fly_to_two,-4,,,,,0,0,0,0
+4060,327,atk_sword_up_left_to_two,-4,,近战 41,20,20,7,9.1,7,9.1
+4061,324,atk_sword_up_right_to_two,-4,,,,,0,0,0,0
+4062,322,atk_sword_front_to_two,-4,,,,,0,0,0,0
+4063,358,atk_sword_counter_to_two,-4,,,,,0,0,0,0
+4064,367,atk_axe_swing_change_to_axe_rush,0,,,,,0,0,0,0
+4065,116,atk_sword_element_stab_start,-11,不重复扣除,近战 13,78 82 86,14,1,1.3,3,3.9
+4066,117,atk_sword_element_stab_before_loop,-3,,近战 14,10 25 40 55,10,2,2.6,8,10.4
+4067,118,atk_sword_element_stab_loop,-3,,近战 16,0 20,13,3,3.9,6,7.8
+4068,119,atk_sword_element_stab_finish_normal,-20,,瓶爆 0,0,100,30,39.0,30,39.0
+4069,119,atk_sword_element_stab_finish_small,-20,,瓶爆 1,0,50,20,26.0,20,26.0
+4070,116,atk_sword_element_stab_cancel,0,,,,,0,0,0,0
+4072,116,atk_sword_element_stab_start_from_fly,0,,近战 13,78 82 86,14,1,1.3,3,3.9
+4073,151,atk_sword_element_stab_transfinish,0,,,,,0,0,0,0
+4074,151,atk_sword_element_stab_transfinish_bomb,-50,,瓶爆 4,70,52,20,26.0,20,26.0
+4074,151,atk_sword_element_stab_transfinish_bomb,同段,,近战 37,74,80,15,19.5,15,19.5
+4075,331,atk_sword_two_to_element_stab,-11,,,,,0,0,0,0
+4076,342,atk_sword_up_left_to_atk_sword_element_stab,-11,,,,,0,0,0,0
+4077,341,atk_sword_up_right_to_atk_sword_element_stab,-11,,,,,0,0,0,0
+4078,334,atk_sword_hiten_to_element_stab,-11,,,,,0,0,0,0
+4079,361,atk_sword_two_to_element_stab,-11,,,,,0,0,0,0
+4080,121,change_axe_main,0,,,,,0,0,0,0
+4081,101,atk_axe_front_main,0,,近战 1,56,50,0,0.0,0,0.0
+4082,300,atk_axe_front_to_side,0,,,,,0,0,0,0
+4083,304,atk_axe_up_to_front,0,,,,,0,0,0,0
+4084,352,atk_axe_swing_change_to_axe_front,0,,近战 55,34,50,0,0.0,0,0.0
+4085,104,atk_axe_rush_main,0,,近战 4,30,19,0,0.0,0,0.0
+4086,305,atk_axe_rush_to_front,0,,,,,0,0,0,0
+4087,307,atk_axe_rush_to_change,-4,,,,,0,0,0,0
+4088,105,atk_axe_swing_start_right,0,,,,,0,0,0,0
+4089,106,atk_axe_swing_left_1,0,,近战 5,8,22,0,0.0,0,0.0
+4089,106,atk_axe_swing_left_1,同段,,近战 6,42,22,0,0.0,0,0.0
+4090,106,atk_axe_swing_loop,0,,近战 5,8,22,0,0.0,0,0.0
+4090,106,atk_axe_swing_loop,同段,,近战 6,42,22,0,0.0,0,0.0
+4091,308,atk_axe_swing_left_to_swing_finish,0,,,,,0,0,0,0
+4092,309,atk_axe_swing_left_to_front,0,,,,,0,0,0,0
+4093,310,atk_axe_swing_right_to_front,0,,,,,0,0,0,0
+4096,348,atk_axe_swing_left_to_front2,0,,,,,0,0,0,0
+4097,106,atk_axe_swing_left_2_3,0,,近战 5,8,22,0,0.0,0,0.0
+4097,106,atk_axe_swing_left_2_3,同段,,近战 6,42,22,0,0.0,0,0.0
+4098,315,atk_axe_swing_start_left,0,,,,,0,0,0,0
+4099,106,atk_axe_swing_right_1_2,0,,近战 5,8,22,0,0.0,0,0.0
+4099,106,atk_axe_swing_right_1_2,同段,,近战 6,42,22,0,0.0,0,0.0
+4100,315,atk_axe_side_to_swing,0,,,,,0,0,0,0
+4101,175,atk_axe_swing_right_to_front2,0,,,,,0,0,0,0
+4102,188,atk_axe_swing_to_change_0_left,0,,,,,0,0,0,0
+4103,103,atk_axe_up_main,0,,近战 3,28,32,0,0.0,0,0.0
+4105,365,atk_axe_swing_change_to_axe_rush,0,,,,,0,0,0,0
+4106,102,atk_axe_side_main,0,,近战 2,40,23,0,0.0,0,0.0
+4109,102,atk_axe_change,5,,近战 2,40,23,0,0.0,0,0.0
+4110,124,atk_axe_change,5,,近战 2,40,23,0,0.0,0,0.0
+4111,178,atk_axe,0,,近战 36,40,50,0,0.0,0,0.0
+4112,328,atk_sword_up_left_to_change,0,,,,,0,0,0,0
+4113,325,atk_sword_up_right_to_change,0,,,,,0,0,0,0
+4114,328,atk_sword_change_two_main_to_change,0,,,,,0,0,0,0
+4115,323,atk_sword_fly_to_change,0,,,,,0,0,0,0
+4116,112,atk_sword_up_right_main,-4,不重复扣除,近战 11,36,25,5,6.5,5,6.5
+4117,335,atk_sword_hiten_to_up_right,-4,,,,,0,0,0,0
+4118,357,atk_sword_hiten_to_up_right - コピー (1),-4,,,,,0,0,0,0
+4119,113,atk_sword_up_left_main,-4,不重复扣除,近战 12,18,25,5,6.5,5,6.5
+4120,360,move_to_front,-4,,,,,0,0,0,0
+4121,115,atk_sword_hiten_main,-4,,近战 19,60,30,10,13.0,10,13.0
+4121,115,atk_sword_hiten_main,同段,,近战 20,102,38,23,29.9,23,29.9
+4122,153,atk_sword_change_two_main,-4,,近战 26,34,25,5,6.5,5,6.5
+4122,153,atk_sword_change_two_main,同段,,近战 27,62,30,10,13.0,10,13.0
+4124,307,atk_sword_start,-4,,,,,0,0,0,0
+4126,107,atk_axe_swing_end_left_main,0,,,,,0,0,0,0
+4127,108,atk_axe_swing_end_right_main,0,,,,,0,0,0,0
+4128,122,atk_axe_swing_finish_main,0,,近战 7,10,25,0,0.0,0,0.0
+4128,122,atk_axe_swing_finish_main,同段,,近战 8,56,35,0,0.0,0,0.0
+4128,122,atk_axe_swing_finish_main,同段,,近战 9,74,65,0,0.0,0,0.0
+4129,338,atk_axe_swing_finish_end,0,,,,,0,0,0,0
+4130,122,atk_axe_swing_finish_to_sword,-4,,,,,0,0,0,0
+4132,144,atk_sword_element_stab_stick_start,-3,,近战 17,72 80 88,18,0,0.0,0,0.0
+4133,145,atk_sword_element_stab_stick_loop,-3,,近战 18,30 42 55 67 80 92 105 117 130 142,14,0,0.0,0,0.0
+4134,146,atk_sword_element_stab_stick_finish,-20,,瓶爆 2,0,90,0,0.0,0,0.0
+4135,149,atk_sword_element_stab_stick_cancel_shell,0,,瓶爆 3,18,40,0,0.0,0,0.0
+4136,147,atk_sword_element_stab_stick_finish_fall,0,,,,,0,0,0,0
+4137,148,atk_sword_element_stab_stick_finish_land,0,,,,,0,0,0,0
+4138,85,atk_sword_element_stab_stick_cancel_fall,0,,,,,0,0,0,0
+4139,150,atk_sword_element_stab_stick_cancel_land,0,,,,,0,0,0,0
+4141,149,atk_sword_element_stab_stick_cancel,-20,,,,,0,0,0,0
+4148,83,start,0,,,,,0,0,0,0
+4149,85,main,0,,,,,0,0,0,0
+4151,86,land_small_run,0,,,,,0,0,0,0
+4153,86,land_small,0,,,,,0,0,0,0
+4154,24,stop,0,,,,,0,0,0,0
+4155,24,stop,0,,,,,0,0,0,0
+4156,88,land_big_run ,0,,,,,0,0,0,0
+4159,87,land_big,0,,,,,0,0,0,0
+4161,137,atk_axe_fly_start,0,,,,,0,0,0,0
+4162,127,atk_axe_fly_attack,0,,近战 31,0,40,0,0.0,0,0.0
+4163,128,atk_axe_fly_attack_loop,0,,,,,0,0,0,0
+4164,125,atk_axe_fly_land,0,,,,,0,0,0,0
+4165,101,atk_axe_fly_end,0,,,,,0,0,0,0
+4166,138,atk_axe_fly_change_start,5,,,,,0,0,0,0
+4167,300,atk_axe_fly_to_side,0,,,,,0,0,0,0
+4168,137,atk_axe_fly_start_wire,0,,,,,0,0,0,0
+4169,127,atk_axe_fly_attack_wire,0,,近战 40,0,40,0,0.0,0,0.0
+4170,127,atk_axe_fly_change_attack,0,,近战 31,0,40,0,0.0,0,0.0
+4173,139,atk_sword_fly_start,-4,,,,,0,0,0,0
+4174,133,atk_sword_fly_main,0,,近战 23,0,32,10,13.0,10,13.0
+4175,134,atk_sword_fly_loop,0,,,,,0,0,0,0
+4176,132,atk_sword_fly_land,0,,,,,0,0,0,0
+4177,111,atk_sword_fly_end,0,,,,,0,0,0,0
+4178,140,atk_sword_fly_change_start,-4,,,,,0,0,0,0
+4179,140,atk_sword_fly_change_start_wire,-4,,,,,0,0,0,0
+4180,133,atk_sword_fly_main_wire,0,,近战 39,0,32,5,6.5,5,6.5
+4181,133,atk_sword_fly_change_main,0,,近战 23,0,32,10,13.0,10,13.0
+4184,140,atk_sword_fly_change_start - コピー (1)コンボ用,-4,,,,,0,0,0,0
+4185,129,reload_fly_start,40,,,,,0,0,0,0
+4186,130,reload_fly_loop,0,,,,,0,0,0,0
+4187,131,reload_fly_land_early,0,,,,,0,0,0,0
+4188,121,reload_fly_land_early_end,0,,,,,0,0,0,0
+4189,101,reload_fly_land,0,,,,,0,0,0,0
+4193,84,escape_jump_atk_sword,0,,,,,0,0,0,0
+4194,85,escape_jump_atk_sword_loop,0,,,,,0,0,0,0
+4195,24,stop,0,,,,,0,0,0,0
+4196,87,land_big,0,,,,,0,0,0,0
+4199,88,land_big_run ,0,,,,,0,0,0,0
+4200,24,stop,0,,,,,0,0,0,0
+4201,86,land_small ,0,,,,,0,0,0,0
+4203,86,land_small_run,0,,,,,0,0,0,0
+4205,141,atk_sword_element_stab_fly_from_sword,0,,,,,0,0,0,0
+4206,142,atk_sword_element_stab_fly_from_axe,0,,,,,0,0,0,0
+4207,135,atk_sword_element_stab_fly_main,-11,,近战 15,4,40,10,13.0,10,13.0
+4208,136,atk_sword_element_stab_fly_loop,0,,,,,0,0,0,0
+4210,135,atk_sword_element_stab_fly_main - コピー (1),-11,,近战 15,4,40,10,13.0,10,13.0
+4211,143,atk_axe_rush_front_main,0,,近战 30,58,56,0,0.0,0,0.0
+4212,315,atk_axe_rush_front_to_swing,0,,,,,0,0,0,0
+4213,362,atk_axe_wirestep_to_rush_front,0,,,,,0,0,0,0
+4218,164,wire_atk_axe_escape_charge_main_from_axe,0,,,,,0,0,0,0
+4219,165,wire_atk_axe_escape_charge_main_from_sword,0,,,,,0,0,0,0
+4221,157,wire_atk_axe_swing_main,0,,近战 33,78,40,0,0.0,0,0.0
+4221,157,wire_atk_axe_swing_main,同段,,近战 34,104,32,0,0.0,0,0.0
+4221,157,wire_atk_axe_swing_main,同段,,近战 35,147,60,0,0.0,0,0.0
+4222,166,wire_atk_axe_swing_main_from_sword,0,,近战 33,78,40,0,0.0,0,0.0
+4222,166,wire_atk_axe_swing_main_from_sword,同段,,近战 34,104,32,0,0.0,0,0.0
+4222,166,wire_atk_axe_swing_main_from_sword,同段,,近战 35,147,60,0,0.0,0,0.0
+4224,344,wire_atk_axe_swing_to_side_turn,0,,,,,0,0,0,0
+4225,345,wire_atk_axe_swing_to_sword_change_front,-4,,,,,0,0,0,0
+4226,346,wire_atk_axe_swing_to_sword_change_front_turn,-4,,,,,0,0,0,0
+4227,160,wire_atk_sword_stab_start,-4,,,,,0,0,0,0
+4228,162,wire_atk_sword_stab_loop,0,,,,,0,0,0,0
+4229,169,wire_atk_sword_stab_land,0,,,,,0,0,0,0
+4230,163,wire_atk_sword_stab_start_for_axe,-4,,,,,0,0,0,0
+4231,168,wire_atk_sword_stab_main_2 ,0,,近战 25,50,33,30,39.0,30,39.0
+4232,161,wire_atk_sword_stab_main_1 ,0,,近战 24,2,30,10,13.0,10,13.0
+4233,173,wire_atk_sword_loop ,0,,,,,0,0,0,0
+4234,172,land,0,,,,,0,0,0,0
+4235,168,wire_atk_sword_stab_fly_start,-4,,近战 25,50,33,30,39.0,30,39.0
+4238,160,wire_atk_axe_fail_sword_start,0,,,,,0,0,0,0
+4239,161,wire_atk_axe_fail_sword_main,0,,近战 42,2,30,0,0.0,0,0.0
+4240,173,wire_atk_axe_fail_sword_loop ,0,,,,,0,0,0,0
+4241,177,wire_atk_axe_fail_sword_land,0,,,,,0,0,0,0
+4249,23,main_loop,0,,,,,0,0,0,0
+4307,174,atk_axe_rush_back_main,0,,近战 43,30,40,0,0.0,0,0.0
+4311,175,atk_axe_front2_main,0,,近战 45,38,15,0,0.0,0,0.0
+4311,175,atk_axe_front2_main,同段,,近战 46,74,55,0,0.0,0,0.0
+4315,24,atk_sword_run_end_main,0,,,,,0,0,0,0
+4318,22,atk_sword_run_start_main,0,,,,,0,0,0,0
+4320,20,atk_sword_run_start_left_90,0,,,,,0,0,0,0
+4321,18,atk_sword_run_start_right_90,0,,,,,0,0,0,0
+4322,21,atk_sword_run_start_left_180,0,,,,,0,0,0,0
+4323,19,atk_sword_run_start_right_180,0,,,,,0,0,0,0
+4326,176,atk_axe_change_back,5,,近战 44,60,40,0,0.0,0,0.0
+4327,350,atk_axe_change_back_to_front,-4,,,,,0,0,0,0
+4328,349,atk_axe_change_back_to_axe_side,0,,,,,0,0,0,0
+4410,152,atk_axe_change_two_main,5,,近战 28,50,30,0,0.0,0,0.0
+4410,152,atk_axe_change_two_main,同段,,近战 29,86,60,0,0.0,0,0.0
+4412,339,atk_sword_hiten_to_change_two,0,,,,,0,0,0,0
+4437,111,atk_sword_swing_change_1_main,-4,,近战 49,38,32,15,19.5,15,19.5
+4438,111,atk_sword_swing_change_1_awakeassist,-4,,近战 50,38,32,25,32.5,25,32.5
+4439,113,atk_sword_swing_change_1_main_from_left,-4,,近战 56,18,32,15,19.5,15,19.5
+4441,113,atk_sword_swing_change_1_awakeassist_from_left,-4,,近战 57,18,32,25,32.5,25,32.5
+4442,180,atk_axe_swing_change_2_main,5,,近战 51,32,25,35,45.5,35,45.5
+4442,180,atk_axe_swing_change_2_main,同段,,近战 54,62,40,0,0.0,0,0.0
+4444,351,atk_axe_swing_change_to_axe_back,0,,,,,0,0,0,0
+4445,353,atk_axe_swing_change_to_sword_change,0,,,,,0,0,0,0
+4446,354,atk_axe_swing_change_to_axe_rush,0,,,,,0,0,0,0
+4447,355,atk_axe_swing_change_to_axe_rush_front,0,,,,,0,0,0,0
+4448,356,atk_axe_swing_change_2_start_left,0,,,,,0,0,0,0
+4449,179,atk_axe_swing_change_0_right,20,,近战 47,23,22,0,0.0,0,0.0
+4450,186,wire_atk_axe_step_right,0,,,,,0,0,0,0
+4451,187,wire_atk_axe_step_left,0,,,,,0,0,0,0
+4453,190,wire_atk_axe_step_left_from_sword,0,,,,,0,0,0,0
+4454,189,wire_atk_axe_step_right_from_sword,0,,,,,0,0,0,0
+4459,181,counter_wait_start,0,,,,,0,0,0,0
+4460,182,counter_wait,0,,,,,0,0,0,0
+4461,183,counter_wait_end,0,,,,,0,0,0,0
+4462,181,counter_wait_reduce_start,0,,,,,0,0,0,0
+4463,181,counter_wait_start_for_axe,0,,,,,0,0,0,0
+4464,184,counter_attack,0,,近战 52,20,40,0,0.0,0,0.0
+4465,185,counter_success,0,,近战 53,14,90,0,0.0,0,0.0
+4465,185,counter_success,同段,,近战 58,40,90,0,0.0,0,0.0
+4468,188,atk_axe_swing_change_0_left_main,20,,近战 48,19,30,0,0.0,0,0.0
+4474,629,ustusemi_A_batto,0,,,,,0,0,0,0
+4475,629,ustusemi_B_batto,0,,,,,0,0,0,0
+4476,625,esc_front,0,,,,,0,0,0,0
+4477,626,esc_right,0,,,,,0,0,0,0
+4478,627,esc_left,0,,,,,0,0,0,0
+4479,628,esc_back,0,,,,,0,0,0,0
+高出力,,真实命中后,0,,瓶爆 6,+20,10,0,0,0,0

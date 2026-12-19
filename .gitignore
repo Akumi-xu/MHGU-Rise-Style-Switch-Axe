@@ -1,0 +1,13 @@
+02_build/
+04_assets/
+.tools/
+__pycache__/
+*.zip
+*.nro
+*.arc
+*.pak
+*.bnk
+*.key
+*.elf
+*.log
+.env

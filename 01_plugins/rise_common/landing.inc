@@ -1,0 +1,51 @@
+/* Resolve only the wire-specific landing. Let GU select walking, rolling,
+ * draw and sheath clips so Base Movement sees the real weapon and form. */
+static void update_wire_landing(Word a,float f,unsigned pressed,unsigned held){
+    const struct WireLandMotion *land=&wire_land_motions[wiredash.landing];
+    if(wiredash.pending_swap&&f>=land->wire){
+        wiredash.pending_swap=false;
+        swap_scroll(a);
+        if(!wire_landing_active(a))return;
+    }
+    if(wiredash.pending_wire && f>=land->wire){
+        unsigned kind=wiredash.pending_wire-1;
+        wiredash.pending_wire=0;
+        if(start_wiredash(a,kind))return;
+    }
+    if(!scroll_menu_open()&&!(held&PAD_ZL)){
+        if((pressed&PAD_X)&&f>=land->draw-land->draw_pre)wiredash.follow|=WIRE_FOLLOW_SWORD;
+        if((pressed&PAD_B)&&land->roll&&f>=land->roll-land->roll_pre)wiredash.follow|=WIRE_FOLLOW_ROLL;
+    }
+    bool move=FIELD(uint16_t,a,STICK_MAGNITUDE)>=50;
+    unsigned next=0;
+    if((wiredash.follow&WIRE_FOLLOW_SWORD)&&f>=land->draw)next=1;
+    else if((wiredash.follow&WIRE_FOLLOW_ROLL)&&f>=land->roll&&FIELD(float,a,ROLL_STAMINA)>=150.f)next=6;
+    else {
+        if(wiredash.landing==WIRE_LARGE_RUN&&move&&f>=30.f&&f<=34.f&&
+           wire_steer(a,FIELD(uint16_t,a,HEADING))==WIRE_BACK&&play_wire_landing(a,WIRE_LARGE_TURN)){
+            wiredash.land_heading=input_heading(a);
+            return;
+        }
+        /* Follow the source slide's authored pivot once. Hand off the gait
+         * to GU afterwards, without replacing Base Movement's root curve. */
+        if(land->pivot&&!wiredash.pivot_checked&&f>=land->pivot){
+            wiredash.pivot_checked=true;
+            if(move){
+                enum WireHeading turn=wire_steer(a,wiredash.land_heading);
+                unsigned direction=turn==WIRE_LEFT?1:turn==WIRE_RIGHT?2:0;
+                unsigned entry=wiredash.landing-WIRE_SLIDE_FRONT;
+                if(entry<ARRAY_SIZE(wire_slide_runs)&&stage_wire_landing(a,WIRE_SLIDE_RUN,
+                   wire_slide_runs[entry][direction].slot,wire_slide_runs[entry][direction].length,direction?4:10)){
+                    if(direction)wiredash.land_heading=wire_steered_heading(wiredash.land_heading,turn);
+                    return;
+                }
+            }
+        }
+        if(f+FIELD(float,a,0x1c)<wiredash.land_length&&!(move&&f>=land->move))return;
+    }
+    if(move)face_heading(a,input_heading(a));
+    else if(wiredash.landing>=WIRE_SLIDE_FRONT)face_heading(a,wiredash.land_heading);
+    finish_wire_landing(a);
+    request_action(a,1,next);
+    event(RISE_LAND);
+}

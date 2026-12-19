@@ -1,0 +1,67 @@
+﻿节点,事件,参数
+4134,PlayerFsm2AccelSet,"Accel=[0.0, 0.20000000298023224, -0.10995599627494812] AccelResist=[0.0, -0.005412000231444836, 0.0] _type=2 _CoordType=0 _ApplyFrame=0.0"
+4134,SlashAxeCreateShell000,_Type=2 _DamageType=2
+4134,PlayerFsm2ActionDamageReduce,_AddFrame=0.0 _AddTime=20.0 _ReduceRate=20
+4134,PlayerFsm2ActionHyperArmorSetTimer,_AddFrame=0.0 _AddTime=20.0
+4135,PlayerFsm2AccelSet,"Accel=[0.0, 0.10999999940395355, -0.04399999976158142] AccelResist=[0.0, -0.004399999976158142, 0.0] _type=2 _CoordType=0 _ApplyFrame=0.0"
+4135,SlashAxeCreateShell000,_Type=3 _DamageType=2
+4218,PlayerFsm2ActionHunterWireCreate,"_StartPos=[-0.800000011920929, 0.5, 0.0] _EndPos=[0.0, 0.30000001192092896, 6.0] _StartTime=36.0 _MoveTime=10.0 _ReturnTime=700.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=True"
+4218,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=52.0 _RegisterType=2
+4218,PlayerFsm2MutekiTimer,_AddFrame=0.0 _AddTime=20.0
+4219,PlayerFsm2ActionHunterWireCreate,"_StartPos=[-0.800000011920929, 0.5, 0.0] _EndPos=[0.0, 0.30000001192092896, 6.0] _StartTime=36.0 _MoveTime=10.0 _ReturnTime=700.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=True"
+4219,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=52.0 _RegisterType=2
+4219,PlayerFsm2MutekiTimer,_AddFrame=0.0 _AddTime=20.0
+4220,PlayerFsm2ActionSlashAxeReloadBottle,_Type=1
+4220,PlayerFsm2ActionSlashAxeSetNoUseSlashGuage,_Frame=100
+4221,PlayerFsm2ActionHunterWireCreate,"_StartPos=[0.0, 0.800000011920929, 0.5] _EndPos=[-0.800000011920929, 0.800000011920929, 6.0] _StartTime=14.0 _MoveTime=12.0 _ReturnTime=520.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=False"
+4221,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=70.0 _RegisterType=2
+4221,PlayerFsm2ActionHyperArmorSetTimer,_AddFrame=0.0 _AddTime=180.0
+4221,PlayerFsm2ActionAngleSpeed,_Type=8
+4221,PlayerFsm2ActionDamageReduce,_AddFrame=0.0 _AddTime=180.0 _ReduceRate=30
+4222,PlayerFsm2ActionHunterWireCreate,"_StartPos=[0.0, 0.800000011920929, 0.5] _EndPos=[-0.800000011920929, 0.800000011920929, 6.0] _StartTime=14.0 _MoveTime=12.0 _ReturnTime=520.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=False"
+4222,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=70.0 _RegisterType=2
+4222,PlayerFsm2ActionHyperArmorSetTimer,_AddFrame=0.0 _AddTime=180.0
+4222,PlayerFsm2ActionAngleSpeed,_Type=8
+4222,PlayerFsm2ActionDamageReduce,_AddFrame=0.0 _AddTime=180.0 _ReduceRate=30
+4227,PlayerFsm2ActionHunterWireCreate,"_StartPos=[0.800000011920929, 0.5, 0.5] _EndPos=[0.0, 4.800000190734863, 1.0] _StartTime=20.0 _MoveTime=4.0 _ReturnTime=520.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=False"
+4230,PlayerFsm2ActionHunterWireCreate,"_StartPos=[0.800000011920929, 0.5, 0.5] _EndPos=[0.0, 4.800000190734863, 1.0] _StartTime=20.0 _MoveTime=4.0 _ReturnTime=520.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=False"
+4232,PlayerFsm2AccelSet,"Accel=[0.0, 0.3400000035762787, 0.009999999776482582] AccelResist=[0.0, -0.00800000037997961, 0.0] _type=2 _CoordType=0 _ApplyFrame=0.0"
+4232,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=10.0 _RegisterType=0
+4238,PlayerFsm2ActionHunterWireCreate,"_StartPos=[0.800000011920929, 0.5, 0.5] _EndPos=[0.0, 4.800000190734863, 1.0] _StartTime=20.0 _MoveTime=4.0 _ReturnTime=520.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=False"
+4239,PlayerFsm2AccelSet,"Accel=[0.0, 0.3400000035762787, 0.009999999776482582] AccelResist=[0.0, -0.00800000037997961, 0.0] _type=2 _CoordType=0 _ApplyFrame=0.0"
+4239,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=10.0 _RegisterType=0
+4305,PlayerFsm2AccelSet,"Accel=[0.0, 0.10000000149011612, 0.019999999552965164] AccelResist=[0.0, -0.003000000026077032, 0.0] _type=1 _CoordType=0 _ApplyFrame=0.0"
+4305,PlayerFsm2ActionHunterWireCreate,"_StartPos=[-0.800000011920929, 0.4000000059604645, 1.0] _EndPos=[0.0, -4.599999904632568, 5.300000190734863] _StartTime=23.0 _MoveTime=10.0 _ReturnTime=30.0 _MotType=0 _RegisterNo=1 _IsCogBase=True _IsRightHand=False"
+4306,PlayerFsm2AccelSet,"Accel=[0.0, -0.2199999988079071, 0.20000000298023224] AccelResist=[0.0, -0.019999999552965164, 0.009999999776482582] _type=2 _CoordType=0 _ApplyFrame=0.0"
+4306,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=15.0 _RegisterType=2
+4371,PlayerFsm2AccelSet,"Accel=[0.0, 0.10000000149011612, 0.019999999552965164] AccelResist=[0.0, -0.003000000026077032, 0.0] _type=1 _CoordType=0 _ApplyFrame=0.0"
+4371,PlayerFsm2ActionHunterWireCreate,"_StartPos=[-0.800000011920929, 0.4000000059604645, 1.0] _EndPos=[0.0, -4.599999904632568, 5.300000190734863] _StartTime=23.0 _MoveTime=10.0 _ReturnTime=30.0 _MotType=0 _RegisterNo=1 _IsCogBase=True _IsRightHand=False"
+4372,PlayerFsm2AccelSet,"Accel=[0.0, -0.2199999988079071, 0.20000000298023224] AccelResist=[0.0, -0.019999999552965164, 0.009999999776482582] _type=2 _CoordType=0 _ApplyFrame=0.0"
+4372,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=15.0 _RegisterType=2
+4450,PlayerFsm2ActionAngle,type=2
+4450,PlayerFsm2ActionHunterWireCreate,"_StartPos=[0.0, 1.0, 1.0] _EndPos=[0.0, 1.0, 4.0] _StartTime=6.0 _MoveTime=10.0 _ReturnTime=30.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=False"
+4450,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=52.0 _RegisterType=2
+4450,PlayerFsm2EscapeMutekiTimer,Type=9
+4451,PlayerFsm2ActionAngle,type=2
+4451,PlayerFsm2ActionHunterWireCreate,"_StartPos=[0.0, 1.0, 1.0] _EndPos=[0.0, 1.0, 4.0] _StartTime=6.0 _MoveTime=10.0 _ReturnTime=30.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=True"
+4451,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=52.0 _RegisterType=2
+4451,PlayerFsm2EscapeMutekiTimer,Type=9
+4453,PlayerFsm2ActionAngle,type=2
+4453,PlayerFsm2ActionHunterWireCreate,"_StartPos=[0.0, 1.0, 1.0] _EndPos=[0.0, 1.0, 4.0] _StartTime=6.0 _MoveTime=10.0 _ReturnTime=30.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=True"
+4453,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=52.0 _RegisterType=2
+4453,PlayerFsm2EscapeMutekiTimer,Type=9
+4454,PlayerFsm2ActionAngle,type=2
+4454,PlayerFsm2ActionHunterWireCreate,"_StartPos=[0.0, 1.0, 1.0] _EndPos=[0.0, 1.0, 4.0] _StartTime=6.0 _MoveTime=10.0 _ReturnTime=30.0 _MotType=0 _RegisterNo=0 _IsCogBase=True _IsRightHand=False"
+4454,PlayerFsm2ActionHunterWireDetach,_SetType=1 _Time=52.0 _RegisterType=2
+4454,PlayerFsm2EscapeMutekiTimer,Type=9
+4460,PlayerFsm2ActionSlashAxeReduceSlashGauge,
+4462,PlayerFsm2ActionSlashAxeReduceSlashGauge,
+4465,PlayerFsm2ActionSlashAxeSetBottleAwakeGaugeMax,
+4465,PlayerFsm2MutekiTimer,_AddFrame=0.0 _AddTime=10.0
+4465,PlayerFsm2ActionDamageReduce,_AddFrame=0.0 _AddTime=90.0 _ReduceRate=50
+4466,PlayerFsm2ActionDamageReflex,_Type=8 _StartFrame=0.0 _EndFrame=999.0
+4466,PlayerFsm2ActionDamageReduce,_AddFrame=0.0 _AddTime=24.0 _ReduceRate=50
+4467,SlashAxeCreateShell000,_Type=5 _DamageType=2
+4467,PlayerFsm2ActionDamageReflex,_Type=8 _StartFrame=20.0 _EndFrame=35.0
+4467,PlayerFsm2ActionHyperArmorSetTimer,_AddFrame=0.0 _AddTime=35.0
+4467,PlayerFsm2ActionDamageReduce,_AddFrame=0.0 _AddTime=35.0 _ReduceRate=50

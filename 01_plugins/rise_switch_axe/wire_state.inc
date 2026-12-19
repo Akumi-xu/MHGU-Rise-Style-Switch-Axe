@@ -1,0 +1,129 @@
+/* Commands 37/38 are selected independently on each scroll. The air
+ * version of Wyvern Blade is a distinct single-action dispatch. */
+struct SaArtEdge {uint16_t source,pre,open,end;uint8_t mask,blend;};
+#include "sa_wire.h"
+enum {GAMBIT,WYVERN,WIRE_STEP,CHARGER,COUNTER,WYVERN_AIR};
+static const RiseArt arts[]={
+    {"金刚连斧","Invincible Gambit",SA_COST_0,SA_CD_0,0},
+    {"飞翔龙剑","Soaring Wyvern Blade",SA_COST_1,SA_CD_1,0},
+    {"铁虫丝步伐","Wire Step",SA_COST_2,SA_CD_2,0},
+    {"斩击充能","Switch Charger",SA_COST_3,SA_CD_3,0},
+    {"属性充填反击","Elemental Burst Counter",SA_COST_4,SA_CD_4,0},
+    {"飞翔龙剑","Soaring Wyvern Blade",SA_COST_5,SA_CD_5,0}
+};
+const RiseArt *sa_art(unsigned flags,unsigned page,unsigned key){
+    return page<2&&key<2?arts+sa_art_id(flags,page,key):0;
+}
+static struct {
+    const struct SaArtEdge *pending;
+    unsigned id,page;
+    struct Intent input;
+    float drain,air_age,drive,velocity[3],gravity,last_y;
+    unsigned close;
+    bool counter_in,counter_out,created,diving,charged;
+} wire;
+#include "air_rules.inc"
+static bool attached_node(unsigned n){return n==4132||n==4133||n==4141;}
+bool sa_airborne(Word a){
+    return owns_ground(a)&&(flight_id(combat.node->id)||attached_node(combat.node->id));
+}
+static bool front_packet(Word a){
+    return (uint16_t)(H(a,0xfec)-H(a,0x3218)+0x4000u)<=0x8000u;
+}
+static void reset_wire(void){
+    wire.pending=0;
+    wire.counter_in=wire.counter_out=wire.created=wire.diving=wire.charged=false;
+    wire.air_age=wire.drain=wire.drive=wire.gravity=0;
+    wire.close=0;
+}
+static Call damage_orig,hp_orig,flinch_orig,armor_orig;
+static Word armor_actor,debit_actor;
+static unsigned reduction;
+static Word sa_guard_hp(Word a,Word value,Word c,Word d){
+    int change=(int)value;
+    if(a&&a==debit_actor&&change<0&&(d==1||d==2)){
+        debit_actor=0;
+        change=(int)((float)change*(100u-reduction)*.01f);
+        value=change?(Word)change:(Word)-1;
+    }
+    return hp_orig(a,value,c,d);
+}
+static Word sa_guard_flinch(Word a,Word b,Word c,Word d){
+    return a&&a==armor_actor?1:flinch_orig(a,b,c,d);
+}
+static Word sa_guard_armor(Word a,Word type,Word c,Word d){
+    if(a&&a==armor_actor)switch(type){
+        case 2:case 3:case 7:case 10:case 13:case 18:case 19:case 30:case 31:case 49:return 1;
+    }
+    return armor_orig(a,type,c,d);
+}
+static Word sa_damage(Word a,Word b,Word c,Word d){
+    if(!a||!owns_ground(a)||!BYTE(a,0x31e0)||(int16_t)H(a,0x321c)<0)return damage_orig(a,b,c,d);
+    unsigned type=BYTE(a,0x3216);
+    if((type>=25&&type<=29)||type==58||type==67||type==68||type==70)return damage_orig(a,b,c,d);
+    float f=F(a,0x500);
+    unsigned id=combat.node->id;
+    bool counter=id==4464&&f<=35.f&&front_packet(a);
+    bool step=id==4450||id==4451||id==4453||id==4454;
+    bool ignore=(step&&f<SA_INV_2)||((id==4218||id==4219)&&f<SA_INV_3)||(id==4465&&f<10.f);
+    if(ignore){
+        if(step)hone(a);
+        BYTE(a,0x31e0)=0;
+        forge_log(1,"[rise-sa] evade node=%u f=%u type=%u",id,(unsigned)f,type);
+        return damage_orig(a,b,c,d);
+    }
+    bool gambit=(id==4221||id==4222)&&f<SA_ARMOR_0;
+    bool armed=id==4464&&f<59.f;
+    bool success=id==4465&&f<90.f;
+    bool recoil=id==4134&&f<SA_RECOIL_TIME;
+    /* The constraint has damage reduction, but only the long launch
+     * has a HyperArmorSetTimer. Keep native stagger on the blade. */
+    bool stick=(id==4132&&f<SA_STICK_START_GUARD)||(id==4133&&f<SA_STICK_LOOP_GUARD);
+    if(!gambit&&!armed&&!success&&!recoil&&!stick)return damage_orig(a,b,c,d);
+    if(counter)wire.counter_in=true;
+    Word old=armor_actor,prev=debit_actor;
+    unsigned before=H(a,0x13d6),last=reduction;
+    armor_actor=(gambit||recoil||counter||(armed&&f>=24.f))?a:0;
+    debit_actor=a;
+    reduction=stick?SA_STICK_RATE:recoil?SA_RECOIL_RATE:gambit?SA_RATE_0:50;
+    Word ret=damage_orig(a,b,c,d);
+    armor_actor=old;debit_actor=prev;reduction=last;
+    forge_log(1,"[rise-sa] defend node=%u f=%u front=%u type=%u hp=%u->%u",id,(unsigned)f,counter,type,before,H(a,0x13d6));
+    return ret;
+}
+static bool install_defence(void){
+    static const struct Hook {Word address,first,second;Call hook;Call *next;} hooks[]={
+        {0x2f0c9c,0xe92d47f0,0xe1a07002,sa_guard_hp,&hp_orig},
+        {0x2f4ee0,0xe92d4070,0xe1a04000,sa_guard_flinch,&flinch_orig},
+        {0x2f147c,0xe92d4070,0xe1a06001,sa_guard_armor,&armor_orig},
+        {0x2ee508,0xe92d4ff0,0xe28db01c,sa_damage,&damage_orig}
+    };
+    for(unsigned j=0;j<4;j++){
+        const struct Hook *h=hooks+j;
+        if(*h->next)continue;
+        Word site=base+h->address;
+        if((U(site,0)==h->first&&U(site,4)==h->second)||
+             (U(site,0)==0xe51ff004&&U(site,4)&&!(U(site,4)&3)))
+            forge_hook_create((void*)site,(void*)h->hook,(void**)h->next);
+        if(!*h->next)return false;
+    }
+    return true;
+}
+/* Values in cm, lifted from the FSM HunterWireCreate tracks. */
+bool sa_wire_visual(Word a,struct SaSilk *out){
+    if(!owns_ground(a))return false;
+    float f=F(a,0x500);
+    unsigned node=combat.node->id;
+    switch(node){
+        case 4221:case 4222:*out=(struct SaSilk){8,1,f-14,12,-80,80,600};return f>=14&&f<70;
+        case 4218:case 4219:*out=(struct SaSilk){12,2,f-36,10,0,30,600};return f>=36&&f<52;
+        case 4450:case 4451:case 4453:case 4454:
+            /* HunterWireCreate uses the opposite hand on each sidestep. */
+            *out=(struct SaSilk){(node==4451||node==4453)?12:8,3,f-6,10,0,100,400};
+            return f>=6&&f<52;
+        case 4227:case 4230:case 4238:*out=(struct SaSilk){8,4,f-20,4,0,480,100};return f>=20;
+        case 4232:case 4239:*out=(struct SaSilk){8,4,f+55,4,0,480,100};return f<10;
+        case 4231:case 4235:*out=(struct SaSilk){8,5,f-23,10,0,-460,530};return f>=23&&f<58;
+        default:return false;
+    }
+}

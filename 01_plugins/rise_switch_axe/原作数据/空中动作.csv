@@ -1,0 +1,90 @@
+﻿节点,原名,MOT,末帧,移动方式,根X,根Y,根Z,命中行,剑槽,自动后继,接入帧,混合
+528,main,76,52,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+529,start,74,56,AccelSet,0.0,0.0,0.0,,0,528,0,0
+531,land_big,78,46,Root,11.9478,0.0,324.4108,,0,538,0,10
+537,land_big_run ,79,46,Root,11.9478,0.0,324.4108,,0,0,0,0
+538,stop,8,50,Root,0.0,0.0,60.0539,,0,0,0,5
+539,stop,8,50,Root,0.0,0.0,60.0539,,0,0,0,10
+540,land_small,77,30,Root,0.0003,0.0,246.9844,,0,539,0,10
+542,land_small_run,77,30,Root,0.0003,0.0,246.9844,,0,0,26,5
+553,escape_jump_atk,75,100,AccelSet,0.0,0.0,0.0,,0,555,0,0
+555,escape_jump_atk_loop,76,52,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+559,land_small_run,77,30,Root,0.0003,0.0,246.9844,,0,0,26,5
+561,land_small ,77,30,Root,0.0003,0.0,246.9844,,0,562,0,10
+562,stop,8,50,Root,0.0,0.0,60.0539,,0,0,0,10
+563,stop,8,50,Root,0.0,0.0,60.0539,,0,0,0,5
+564,land_big_run ,79,46,Root,11.9478,0.0,324.4108,,0,0,0,0
+566,land_big ,78,46,Root,11.9478,0.0,324.4108,,0,563,0,10
+2946,ustusemi_A_batto,619,97,Root,-2.3232,0.0,1.4938,,0,0,0,10
+2947,ustusemi_B_batto,619,97,Root,-2.3232,0.0,1.4938,,0,0,0,10
+4059,atk_sword_fly_to_two,322,46,Root,24.1518,0.0,8.2377,,-4,4056,40,0
+4072,atk_sword_element_stab_start_from_fly,116,188,Root,-4.9273,0.0,81.3287,13,0,0,0,10
+4115,atk_sword_fly_to_change,323,44,Root,15.1835,0.0,20.2074,,0,4109,38,0
+4134,atk_sword_element_stab_stick_finish,146,80,AccelSet,0.0,0.0,0.0,,-20,4136,0,10
+4135,atk_sword_element_stab_stick_cancel_shell,149,136,AccelSet,0.0,0.0,0.0,,0,4138,0,0
+4136,atk_sword_element_stab_stick_finish_fall,147,40,AccelPreviousSet,0.0,0.0,0.0,,0,4137,0,10
+4137,atk_sword_element_stab_stick_finish_land,148,195,Root,13.4341,0.0,-434.2061,,0,0,0,10
+4138,atk_sword_element_stab_stick_cancel_fall,85,52,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4139,atk_sword_element_stab_stick_cancel_land,150,70,Root,-2.1487,0.0,-45.2352,,0,0,0,10
+4141,atk_sword_element_stab_stick_cancel,149,136,Root,0.0,0.0,0.0,,-20,4135,18,0
+4148,start,83,56,AccelSet,0.0,0.0,0.0,,0,4149,0,0
+4149,main,85,52,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4151,land_small_run,86,14,Root,-0.0477,0.0,61.1885,,0,0,0,0
+4153,land_small,86,14,Root,-0.0477,0.0,61.1885,,0,4154,0,10
+4154,stop,24,46,Root,-3.9708,0.0,4.3931,,0,0,0,10
+4155,stop,24,46,Root,-3.9708,0.0,4.3931,,0,0,0,10
+4156,land_big_run ,88,40,Root,2.2491,0.0,118.837,,0,0,33,10
+4159,land_big,87,40,Root,2.2491,0.0,118.837,,0,4155,0,10
+4161,atk_axe_fly_start,137,14,AccelPreviousSetForJumpAttack,-10.666,0.0,-8.6534,,0,4162,0,0
+4162,atk_axe_fly_attack,127,44,AccelPreviousSet,1.4619,0.0,7.0182,31,0,4163,0,10
+4163,atk_axe_fly_attack_loop,128,52,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4164,atk_axe_fly_land,125,74,Root,6.8665,0.0,11.9392,,0,4165,146,0
+4165,atk_axe_fly_end,101,176,Root,0.0,0.0,0.0,,0,0,0,10
+4166,atk_axe_fly_change_start,138,14,AccelPreviousSetForJumpAttack,-10.666,0.0,-8.6534,,5,4170,0,0
+4167,atk_axe_fly_to_side,300,36,Root,2.7221,0.0,47.0964,,0,4106,38,0
+4168,atk_axe_fly_start_wire,137,14,AccelPreviousSetForJumpAttack,-10.666,0.0,-8.6534,,0,4169,0,0
+4169,atk_axe_fly_attack_wire,127,44,AccelPreviousSet,1.4619,0.0,7.0182,40,0,4163,0,10
+4170,atk_axe_fly_change_attack,127,44,AccelPreviousSet,1.4619,0.0,7.0182,31,0,4163,0,10
+4173,atk_sword_fly_start,139,14,AccelPreviousSetForJumpAttack,-0.3681,0.0,-4.8541,,-4,4174,0,0
+4174,atk_sword_fly_main,133,58,AccelPreviousSet,-10.8965,0.0,0.2009,23,0,4175,0,0
+4175,atk_sword_fly_loop,134,40,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4176,atk_sword_fly_land,132,26,Root,-7.0493,0.0,97.0802,,0,4177,56,0
+4177,atk_sword_fly_end,111,124,Root,-2.0307,0.0,62.2998,,0,0,0,10
+4178,atk_sword_fly_change_start,140,14,AccelPreviousSetForJumpAttack,-0.3681,0.0,-4.8541,,-4,4181,0,10
+4179,atk_sword_fly_change_start_wire,140,14,AccelPreviousSetForJumpAttack,-0.3681,0.0,-4.8541,,-4,4180,0,10
+4180,atk_sword_fly_main_wire,133,58,AccelPreviousSet,-10.8965,0.0,0.2009,39,0,4175,0,0
+4181,atk_sword_fly_change_main,133,58,AccelPreviousSet,-10.8965,0.0,0.2009,23,0,4175,0,10
+4184,atk_sword_fly_change_start - コピー (1)コンボ用,140,14,AccelPreviousSetForJumpAttack,-0.3681,0.0,-4.8541,,-4,4181,0,10
+4185,reload_fly_start,129,60,AccelPreviousSetForJumpAttack,10.6703,0.0,10.7877,,40,4186,0,10
+4186,reload_fly_loop,130,40,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4187,reload_fly_land_early,131,70,Root,6.6559,0.0,46.4293,,0,4188,40,0
+4188,reload_fly_land_early_end,121,102,Root,0.0,0.0,0.0,,0,0,0,10
+4189,reload_fly_land,101,176,Root,0.0,0.0,0.0,,0,0,0,10
+4193,escape_jump_atk_sword,84,100,AccelSet,0.0,0.0,0.0,,0,4194,0,10
+4194,escape_jump_atk_sword_loop,85,52,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4195,stop,24,46,Root,-3.9708,0.0,4.3931,,0,0,0,10
+4196,land_big,87,40,Root,2.2491,0.0,118.837,,0,4200,0,10
+4199,land_big_run ,88,40,Root,2.2491,0.0,118.837,,0,0,33,10
+4200,stop,24,46,Root,-3.9708,0.0,4.3931,,0,0,0,10
+4201,land_small ,86,14,Root,-0.0477,0.0,61.1885,,0,4195,0,10
+4203,land_small_run,86,14,Root,-0.0477,0.0,61.1885,,0,0,0,0
+4205,atk_sword_element_stab_fly_from_sword,141,22,AccelPreviousSetForJumpAttack,-5.9614,0.0,11.7652,,0,4207,0,0
+4206,atk_sword_element_stab_fly_from_axe,142,22,AccelPreviousSetForJumpAttack,-5.9614,0.0,11.7652,,0,4210,0,0
+4207,atk_sword_element_stab_fly_main,135,62,AccelPreviousSet,1.5618,0.0,76.0705,15,-11,4208,0,10
+4208,atk_sword_element_stab_fly_loop,136,4,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4210,atk_sword_element_stab_fly_main - コピー (1),135,62,AccelPreviousSet,1.5618,0.0,76.0705,15,-11,4208,0,10
+4227,wire_atk_sword_stab_start,160,75,Root,4.7742,0.0,-9.1305,,-4,4232,0,10
+4228,wire_atk_sword_stab_loop,162,40,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4229,wire_atk_sword_stab_land,169,125,Root,0.8291,0.0,254.3458,,0,0,0,10
+4230,wire_atk_sword_stab_start_for_axe,163,75,Root,4.7742,0.0,-9.1305,,-4,4232,0,10
+4231,wire_atk_sword_stab_main_2 ,168,93,Root,0.0,0.0,0.0,25,0,4228,0,10
+4232,wire_atk_sword_stab_main_1 ,161,114,AccelSet,-0.2339,-0.0,3.8827,24,0,4233,0,10
+4233,wire_atk_sword_loop ,173,30,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4234,land,172,50,Root,-10.5514,0.0,9.7043,,0,0,0,0
+4235,wire_atk_sword_stab_fly_start,168,93,Root,0.0,0.0,0.0,25,-4,4228,0,10
+4238,wire_atk_axe_fail_sword_start,160,75,Root,4.7742,0.0,-9.1305,,0,4239,0,10
+4239,wire_atk_axe_fail_sword_main,161,114,AccelSet,-0.2339,-0.0,3.8827,42,0,4240,0,10
+4240,wire_atk_axe_fail_sword_loop ,173,30,AccelPreviousSet,0.0,0.0,0.0,,0,0,0,0
+4241,wire_atk_axe_fail_sword_land,177,42,Root,-3.9072,0.0,10.8814,,0,0,0,10
+4474,ustusemi_A_batto,629,97,Root,-2.4606,0.0,-0.0924,,0,0,0,10
+4475,ustusemi_B_batto,629,97,Root,-2.4606,0.0,-0.0924,,0,0,0,10
