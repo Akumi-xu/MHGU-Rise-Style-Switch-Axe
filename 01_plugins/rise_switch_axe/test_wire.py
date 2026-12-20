@@ -83,7 +83,11 @@ unsigned test(unsigned unused){
     EXPECT(check(4128,59,0)==20&&check(4128,60,0)==220&&check(4128,97,0)==220);
     EXPECT(check(4130,99,0)==220&&check(4130,100,0)==20);
     EXPECT(!armor_actor&&!debit_actor&&!light_actor);
-    EXPECT(check(4464,23,16385)==100&&check(4464,24,16385)==50&&!wire.counter_in);
+    EXPECT(check(4464,20,32768)==0&&wire.counter_in);
+    H(0x40000,0x321c)=0xffff;
+    EXPECT(check(4464,20,0)==100&&!wire.counter_in);
+    H(0x40000,0x321c)=20;
+    EXPECT(check(4464,23,16385)==50&&check(4464,24,16385)==50&&wire.counter_in);
     EXPECT(check(4465,89,0)==10&&check(4465,90,0)==20);
     EXPECT(check(4221,179,0)==70&&check(4222,180,0)==100);
     EXPECT(wire_step_node(false,16384)==4451&&wire_step_node(false,-16384)==4450);
@@ -95,12 +99,14 @@ unsigned test(unsigned unused){
     EXPECT(check(4454,27,0)==0&&check(4453,28,0)==100);
     EXPECT(check(4218,19,0)==0&&check(4219,20,0)==100);
     EXPECT(check(4464,21,16384)==50&&wire.counter_in);
-    EXPECT(check(4464,21,16385)==100&&!wire.counter_in);
+    EXPECT(check(4464,21,16385)==50&&wire.counter_in);
+    EXPECT(check(4464,0,32768)==50&&wire.counter_in);
     EXPECT(check(4464,35,-16384)==50&&wire.counter_in);
     EXPECT(check(4464,36,0)==50&&!wire.counter_in);
     EXPECT(check(4464,59,0)==100&&!wire.counter_in);
     EXPECT(check(4465,9,0)==0&&check(4465,10,0)==10);
     BYTE(0x40000,0x3216)=25;
+    EXPECT(check(4464,20,0)==100&&!wire.counter_in);
     EXPECT(check(4133,173,0)==77);
     BYTE(0x40000,0x3216)=1;
     EXPECT(check(4133,173,0)==20&&!armor_actor&&!debit_actor);
@@ -115,4 +121,5 @@ unsigned test(unsigned unused){
 if __name__=='__main__':
     probe(Path(sys.argv[1]).resolve(),DRIVER,'probe_wire',1)
     print('ARM Silkbinds: 431 dispatch gates, scroll defaults, hit protection, front/rear and boundary frames passed')
+
 

@@ -1,3 +1,38 @@
+/* Carry the selected medicine across wirefall stages only. A changed
+ * cursor, menu, follow-up attack or interrupted carrier cancels the use. */
+static unsigned fall_medicine(Word a){
+    bool by_id=(FIELD(Word,a,0x2500)&0x400)!=0;
+    unsigned cursor=FIELD(uint16_t,a,by_id?0x329c:0x3298);
+    Word row=call(by_id?0x28802c:0x287fec,a,cursor,2,0);
+    return row?FIELD(uint16_t,row,0):0;
+}
+static bool drink_after_fall(Word a,unsigned item){
+    typedef Word (*Resolve)(Word,uint16_t*,uint16_t*,uint16_t*,Word*,Word,uint16_t*,Word*);
+    Word entry=FIELD(Word,FIELD(Word,a,0),0x5b8);
+    if(!item||entry!=base+0x2f80f8||fall_medicine(a)!=item)return false;
+    uint16_t group=0,action=0,param=12,detail=0xffff;
+    Word related=0,heading=FIELD(Word,a,ADVANCE_TARGET_HEADING);
+    Word ok=((Resolve)(uintptr_t)entry)(a,&group,&action,&param,&heading,item,&detail,&related);
+    forge_log(1,"[rise-sa] wirefall item=%u result=%u action=%u:%u",item,ok,group,action);
+    if(ok!=1||group!=1||action!=85||related)return false;
+    Word flags=FIELD(Word,a,0x2500);
+    uint16_t old=FIELD(uint16_t,a,0x2520);
+    FIELD(uint16_t,a,0x2520)=item;
+    FIELD(Word,a,0x2500)=flags|0x10;
+    call(0x2ab670,a,group,action,param|(detail==0xffff?0:0x20));
+    if(is_action(a,group,action)){
+        wiredash.actor=0;
+        event(RISE_LAND);
+        return true;
+    }
+    FIELD(uint16_t,a,0x2520)=old;
+    FIELD(Word,a,0x2500)=flags;
+    return false;
+}
+enum { FALL_LANDING=8, FALL_ITEM_SHIFT=8 };
+static bool fall_item_allowed(unsigned held){
+    return !(held&(PAD_L|PAD_ZL))&&!scroll_menu_open()&&!forge_graphics_isMenuOpen();
+}
 /* Resolve only the wire-specific landing. Let GU select walking, rolling,
  * draw and sheath clips so Base Movement sees the real weapon and form. */
 static void update_wire_landing(Word a,float f,unsigned pressed,unsigned held){
@@ -15,6 +50,18 @@ static void update_wire_landing(Word a,float f,unsigned pressed,unsigned held){
     if(!scroll_menu_open()&&!(held&PAD_ZL)){
         if((pressed&PAD_X)&&f>=land->draw-land->draw_pre)wiredash.follow|=WIRE_FOLLOW_SWORD;
         if((pressed&PAD_B)&&land->roll&&f>=land->roll-land->roll_pre)wiredash.follow|=WIRE_FOLLOW_ROLL;
+    }
+    if(wiredash.follow&FALL_LANDING){
+        if(!fall_item_allowed(held)||wiredash.pending_wire||wiredash.pending_swap||
+           (wiredash.follow&(WIRE_FOLLOW_SWORD|WIRE_FOLLOW_ROLL)))wiredash.follow&=255;
+        else{
+            if(pressed&PAD_Y)wiredash.follow=(wiredash.follow&255)|(fall_medicine(a)<<FALL_ITEM_SHIFT);
+            unsigned item=wiredash.follow>>FALL_ITEM_SHIFT;
+            if(item&&f>=(land->item?land->item:land->move)){
+                wiredash.follow&=255;
+                if(drink_after_fall(a,item))return;
+            }
+        }
     }
     bool move=FIELD(uint16_t,a,STICK_MAGNITUDE)>=50;
     unsigned next=0;
@@ -49,3 +96,4 @@ static void update_wire_landing(Word a,float f,unsigned pressed,unsigned held){
     request_action(a,1,next);
     event(RISE_LAND);
 }
+

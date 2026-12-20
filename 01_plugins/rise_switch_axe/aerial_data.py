@@ -12,7 +12,7 @@ TOUCH=(4134,4135,4136,4138,4162,4163,4169,4170,4174,4175,4180,4181,4185,4186,
        4207,4208,4210,4228,4231,4232,4233,4235,4239,4240)
 HITS=(15,23,24,25,31,39,40,42)
 # The new capsules are appended after v0.8's 5 native and 3 discharge shapes.
-GU_SHAPE={1:8,2:9,4:6}
+GU_SHAPE={0:10,1:8,2:9,3:11,4:6,5:7}
 
 def reload_limit(raw,node):
     # Local expression referenced by reload_fly -> check_frame. Its comparison
@@ -34,7 +34,7 @@ def geometry(dest,write):
     groups,_,requests=struct.unpack_from('<3Q',raw,48)
     def string(off):return raw[off:off+110].decode('utf-16le',errors='ignore').split(chr(0))[0]
     out=[]
-    for hit in HITS:
+    for hit in range(1,len(load('命中'))):
         index,group,slot,_,name=struct.unpack_from('<4IQ',raw,requests+48*hit)
         if index!=hit or group not in GU_SHAPE:raise ValueError((hit,index,group))
         count,_,shape=struct.unpack_from('<IIQ',raw,groups+80*group+32)
@@ -44,7 +44,8 @@ def geometry(dest,write):
         x,y,z,_,u,v,w,_,radius=struct.unpack_from('<9f',raw,shape+80)
         out.append([hit,string(name),group,slot,GU_SHAPE[group],string(b1),
                     *(round(100*q,3)for q in (x,y,z,u,v,w,radius))])
-    write(DATA/'空中判定.csv','命中行 名称 RCOL组 组内序号 GU形状 挂点 x1 y1 z1 x2 y2 z2 半径',out)
+    write(DATA/'武器判定.csv','命中行 名称 RCOL组 组内序号 GU形状 挂点 x1 y1 z1 x2 y2 z2 半径',out)
+    write(DATA/'空中判定.csv','命中行 名称 RCOL组 组内序号 GU形状 挂点 x1 y1 z1 x2 y2 z2 半径',[row for row in out if row[0] in HITS])
 
 def route_index(write):
     # An index of the exact source records, separate from the per-MOT clocks.
@@ -124,8 +125,8 @@ def generate(run):
         table('air_touch','SaTouch','空中落地','节点 最早触地 早落界限 目标 接入帧 混合 删除判定')
         table('air_vectors','SaVector','空中初速','节点 Y Z AY AZ',True)
         table('air_draws','SaDraw','空中拔刀窗口','节点 Cmd 预输入 开始 截止')
-        out.write('static const uint8_t air_shape[]={\n')
-        for h in load('空中判定'):out.write('    ['+h['命中行']+']='+h['GU形状']+',\n')
+        out.write('static const uint8_t sa_shape[]={\n')
+        for h in load('武器判定'):out.write('    ['+h['命中行']+']='+h['GU形状']+',\n')
         out.write('};\n')
 
 if __name__=='__main__':

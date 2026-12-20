@@ -72,7 +72,7 @@ def append_ground(bm,old,bank,header):
     return result
 
 def append_shapes(data):
-    """Native 0..4, phial 5, discharges 6..7, aerial axe/sword 8..9."""
+    """Native 0..4, phial 5, discharges 6..7, axe/sword 8..9, retreat/right hand 10..11."""
     import csv,struct,zlib
     from .ground_data import DATA
     with (DATA/'解放碰撞.csv').open(encoding='utf-8-sig') as src:
@@ -84,9 +84,9 @@ def append_shapes(data):
     if b[:4]!=b'HTS\0' or struct.unpack_from('<I',b,8)[0]!=5 or len(b)!=344:
         raise ValueError('GU Switch Axe shape count')
     if struct.unpack_from('<f',b,296+12)[0]!=float(fin['半径']):raise ValueError(fin)
-    with (DATA/'空中判定.csv').open(encoding='utf-8-sig') as src:
+    with (DATA/'武器判定.csv').open(encoding='utf-8-sig') as src:
         air={int(row['GU形状']):row for row in csv.DictReader(src)}
-    entries=(phial,thrust,stick,air[8],air[9])
+    entries=(phial,thrust,stick,air[8],air[9],air[10],air[11])
     shift=8*len(entries)
     out=bytearray(b[:56]+bytes(shift)+b[56:])
     struct.pack_into('<I',out,8,5+len(entries))

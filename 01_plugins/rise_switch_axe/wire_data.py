@@ -86,6 +86,15 @@ def generate(dest):
             value,=[float(r['原值']) for r in load('斩斧参数') if r['字段']==raw]
             out.write(f'#define SA_{field} {integer(value)}u\n')
         events_all=load('虫技动作事件')
+        # Both reflex stages read MOT184's absolute clock. The first exits
+        # at the shell handoff, before its sentinel end of 999.
+        reflex=[{k:integer(float(n)) for k,n in (t.split('=') for t in e['参数'].split())}
+                for node in ('4466','4467') for e in events_all
+                if e['节点']==node and e['事件'].endswith('DamageReflex')]
+        pre,post=reflex
+        if not (pre['_Type']==post['_Type']==8 and pre['_EndFrame']>=24 and post['_StartFrame']<=24<=post['_EndFrame']):
+            raise ValueError(reflex)
+        out.write(f"#define SA_REFLEX_START {pre['_StartFrame']}u\n#define SA_REFLEX_END {post['_EndFrame']}u\n")
         for label,node,kind in [('COMP',4073,'DamageReduce'),('COMP_LIGHT',4074,'SuperArmorSetTimer'),
                                 ('SWEEP',4128,'HyperArmorSetTimer'),('SUCCESS_INV',4465,'MutekiTimer'),
                                 ('SUCCESS',4465,'DamageReduce'),('WAIT',4466,'DamageReduce'),

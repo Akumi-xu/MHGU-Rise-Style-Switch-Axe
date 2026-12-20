@@ -61,7 +61,8 @@ unsigned test(unsigned unused){
     EXPECT(ledge_land(553,0,1)==559&&ledge_land(555,1,0)==566);
     EXPECT(ledge_land(4148,0,0)==4153&&ledge_land(4149,1,1)==4156);
     EXPECT(ledge_land(4193,0,1)==4203&&ledge_land(4194,1,0)==4196);
-    EXPECT(air_shape[31]==8&&air_shape[23]==9&&air_shape[25]==6&&air_shape[15]==6);
+    EXPECT(sa_shape[43]==10&&sa_shape[54]==10&&sa_shape[33]==11&&sa_shape[36]==11&&sa_shape[52]==9);
+    EXPECT(sa_shape[31]==8&&sa_shape[23]==9&&sa_shape[25]==6&&sa_shape[15]==6);
     EXPECT(carries_cut(4164,31)&&carries_cut(4163,40)&&!carries_cut(4164,23));
     EXPECT(carries_cut(4176,39)&&carries_cut(4175,23)&&carries_cut(4229,25));
     EXPECT(route(529,SA_R,35,0,0)==4185&&route(529,SA_R,36,0,0)==4184);
@@ -176,4 +177,5 @@ unsigned test(unsigned unused){
 if __name__=='__main__':
     probe(Path(sys.argv[1]).resolve(),DRIVER,'probe_air',1)
     print('ARM air: 90 draw windows, 25 touchdown links, 14 motion vectors, forms, morph/reload, discharge, Wyvern, landing swap, contextual hints, slope and native draw ownership passed')
+
 

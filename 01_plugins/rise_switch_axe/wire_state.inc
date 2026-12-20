@@ -20,19 +20,16 @@ static struct {
     struct Intent input;
     float drain,air_age,drive,velocity[3],gravity,last_y;
     unsigned close;
-    bool counter_in,counter_out,created,diving,charged;
+    bool counter_in,created,diving,charged;
 } wire;
 #include "air_rules.inc"
 static bool attached_node(unsigned n){return n==4132||n==4133||n==4141;}
 bool sa_airborne(Word a){
     return owns_ground(a)&&(flight_id(combat.node->id)||attached_node(combat.node->id));
 }
-static bool front_packet(Word a){
-    return (uint16_t)(H(a,0xfec)-H(a,0x3218)+0x4000u)<=0x8000u;
-}
 static void reset_wire(void){
     wire.pending=0;
-    wire.counter_in=wire.counter_out=wire.created=wire.diving=wire.charged=false;
+    wire.counter_in=wire.created=wire.diving=wire.charged=false;
     wire.air_age=wire.drain=wire.drive=wire.gravity=0;
     wire.close=0;
 }
@@ -53,7 +50,8 @@ static Word sa_guard_flinch(Word a,Word b,Word c,Word d){
 }
 static Word sa_guard_armor(Word a,Word type,Word c,Word d){
     if(a&&a==armor_actor)switch(type){
-        case 2:case 3:case 7:case 10:case 13:case 18:case 19:case 30:case 31:case 49:return 1;
+        /* GU 4f170c uses the same armor gate for types 2 through 6. */
+        case 2:case 3:case 4:case 5:case 6:case 7:case 10:case 13:case 18:case 19:case 30:case 31:case 49:return 1;
     }
     return armor_orig(a,type,c,d);
 }
@@ -63,7 +61,18 @@ static Word sa_damage(Word a,Word b,Word c,Word d){
     if((type>=25&&type<=29)||type==58||type==67||type==68||type==70)return damage_orig(a,b,c,d);
     float f=F(a,0x500);
     unsigned id=combat.node->id;
-    bool counter=id==4464&&f<=35.f&&front_packet(a);
+    bool counter=id==4464&&f>=SA_REFLEX_START&&f<=SA_REFLEX_END;
+    /* Reflex is an incoming event. A distant projectile may never overlap
+     * the axe. Stop zero-damage reactions before GU queues their stagger;
+     * damaging hits still use the native HP path with the FSM reduction. */
+    if(counter){
+        wire.counter_in=true;
+        if(!H(a,0x321c)){
+            BYTE(a,0x31e0)=0;
+            forge_log(1,"[rise-sa] reflex zero f=%u type=%u",(unsigned)f,type);
+            return damage_orig(a,b,c,d);
+        }
+    }
     bool step=id==4450||id==4451||id==4453||id==4454;
     bool ignore=(step&&f<SA_INV_2)||((id==4218||id==4219)&&f<SA_INV_3)||(id==4465&&f<SA_SUCCESS_INV_END);
     if(ignore){
@@ -86,7 +95,6 @@ static Word sa_damage(Word a,Word b,Word c,Word d){
     bool bound=attached_node(id);
     bool stick=(id==4132&&f<SA_STICK_START_GUARD)||(id==4133&&f<SA_STICK_LOOP_GUARD);
     if(!gambit&&!armed&&!success&&!recoil&&!bound&&!compress&&!light&&!sweep)return damage_orig(a,b,c,d);
-    if(counter)wire.counter_in=true;
     Word old=armor_actor,prev=debit_actor,old_light=light_actor;
     unsigned before=H(a,0x13d6),last=reduction;
     bool release=armed&&f>=SA_RELEASE_ARMOR_START&&f<SA_RELEASE_ARMOR_END;
@@ -98,7 +106,7 @@ static Word sa_damage(Word a,Word b,Word c,Word d){
     debit_actor=reduction?a:0;
     Word ret=damage_orig(a,b,c,d);
     light_actor=old_light;armor_actor=old;debit_actor=prev;reduction=last;
-    forge_log(1,"[rise-sa] defend node=%u f=%u front=%u type=%u hp=%u->%u",id,(unsigned)f,counter,type,before,H(a,0x13d6));
+    forge_log(1,"[rise-sa] defend node=%u f=%u reflex=%u type=%u hp=%u->%u",id,(unsigned)f,counter,type,before,H(a,0x13d6));
     return ret;
 }
 static bool install_defence(void){
@@ -137,3 +145,5 @@ bool sa_wire_visual(Word a,struct SaSilk *out){
         default:return false;
     }
 }
+
+

@@ -329,9 +329,7 @@ static void strike(Word a,float f){
         /* GU's 0x100 flag cancels on any motion change. As on CB, keep
          * this one work item until the authored landing delete event. */
         if(spans_motion(index))U(a,0x3050)&=~0x100u;
-        if(index<sizeof air_shape&&air_shape[index])U(a,0x30a8)=air_shape[index];
-        if(index==13||index==14||index==16)U(a,0x30a8)=6;
-        if(index==17||index==18)U(a,0x30a8)=7;
+        if(index<sizeof sa_shape&&sa_shape[index])U(a,0x30a8)=sa_shape[index];
         remember_hit(a,0,index,s->id);
         sa_signal(AV_SWING,a,index,remaining,0);
         /* Only this hit's GU contact record, never the shared HDP. Preserve

@@ -1,12 +1,19 @@
-# 崛起风格斩斧 / Rise-Style Switch Axe · v1.0.19-Recomp
+# 崛起风格斩斧 / Rise-Style Switch Axe · v1.0.21-Recomp
 
 MHGU Recomp · [中文](#中文) · [English](#english)
 
 ## 中文
 
-[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.19-Recomp/Rise-Style-Switch-Axe-v1.0.19-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.19-Recomp/Rise-Style-Switch-Axe-v1.0.19-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.19-Recomp)
+[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.21-Recomp/Rise-Style-Switch-Axe-v1.0.21-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.21-Recomp/Rise-Style-Switch-Axe-v1.0.21-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.21-Recomp)
 
-### 本版更新（自 v1.0.10）
+### 本版更新（自 v1.0.19）
+
+- 修复高出力变回斧形态后，待机时反复出现的金白光团和电弧。保留剑形态强化光效和飞翔龙剑的延迟爆炸。
+- 调整属性充填反击。有效窗口内可从任意方向受击触发，无需先砍中怪物。反击伤害仍按实际命中结算。
+- 按曙光数据调整武器判定范围和挂点，补充部分受击类型的霸体处理。核对攻击时机、减伤和无敌窗口。
+- 翔虫受身时松开 ZL，按 Y 可在落地后使用选中的回复药。
+
+### v1.0.11–v1.0.19
 
 - 修复翻滚和连招中普通追击抢先发动的问题。在虫技可用的重叠窗口内，按住 X 或 A 后最多 4 帧内补按 ZL 也能发动虫技。单键追击在这些窗口最多等待 4 帧，松键可提前执行。
 - 修复小台阶打断剑变斧和地面虫技的问题。普通斧转剑仍需剑槽超过 35 点，低槽时保留装填。
@@ -38,13 +45,20 @@ MHGU Recomp · [中文](#中文) · [English](#english)
 
 更新前备份旧版，保留角色设置。不要同时加载其他替换斩斧动作或装备箱同一菜单资源的 MOD。停用时先切回公会风格，关闭游戏后移出 `mods/RiseSwitchAxe`。
 
-Windows Recomp 0.22.2、Forge 2.0.0 单人环境已验证装备箱、替换技、技能设置与训练战斗。本轮使用脚本输入和裁剪资源，完成 8 条旧版对照与 14 条修复后路线，涵盖翻滚、连招、台阶、虫技和变形。未单独实测完整版、实体手柄、安卓或联机。
+Windows Recomp 0.22.2、Forge 2.0.0 单人环境使用裁剪版和脚本输入，完成 19 条特效收尾路线。另测背向反击与受身喝药。轰龙飞石、咆哮未专项实测。未单独验证完整版、实体手柄、安卓或联机。
 
 ## English
 
-[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.19-Recomp/Rise-Style-Switch-Axe-v1.0.19-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.19-Recomp/Rise-Style-Switch-Axe-v1.0.19-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.19-Recomp)
+[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.21-Recomp/Rise-Style-Switch-Axe-v1.0.21-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.21-Recomp/Rise-Style-Switch-Axe-v1.0.21-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.21-Recomp)
 
-### Changes since v1.0.10
+### Changes since v1.0.19
+
+- Fixed the recurring gold-white glow and electric arcs when returning to axe idle in Amped State. Sword effects and the delayed Soaring Wyvern Blade explosion remain intact.
+- Elemental Burst Counter can now trigger on eligible incoming hits from any direction during its active window, even if the blade misses. The counterattack still needs to connect to deal damage.
+- Updated weapon hitboxes and attachment points using Sunbreak data. Extended armor coverage for several hit types and checked attack timing, damage reduction and invulnerability windows.
+- Release ZL and press Y during Wirefall to drink the selected potion after landing.
+
+### v1.0.11–v1.0.19
 
 - Fixed normal follow-ups taking priority over Silkbinds after rolls and during combos. When both moves are available, hold X or A and press ZL within four frames. A normal follow-up may wait up to four frames in these windows. Release the button to act sooner.
 - Fixed small drops interrupting sword-to-axe morphs and grounded Silkbinds. A normal axe-to-sword morph still requires more than 35 gauge points. Low gauge still triggers a reload.
@@ -76,6 +90,6 @@ Windows Recomp 0.22.2、Forge 2.0.0 单人环境已验证装备箱、替换技�
 
 Back up the previous version and keep your character settings. Avoid other mods replacing the same Switch Axe motions or Item Box menu assets. To uninstall, select Guild Style, close the game and move `mods/RiseSwitchAxe` out of the mods folder.
 
-The Item Box, Switch Skills, skill settings and training combat were tested in single-player on Windows Recomp 0.22.2 with Forge 2.0.0. This round used scripted inputs and trimmed resources for 8 baseline and 14 post-fix routes covering rolls, combos, ledges, Silkbinds and morphs. The Full edition, physical controllers, Android and multiplayer were not separately tested this round.
+Tested 19 effect cleanup sequences with scripted inputs in single-player using ARC-Trimmed on Windows Recomp 0.22.2 and Forge 2.0.0. Separate tests covered rear hits during counters and potion use after Wirefall. Tigrex rock throws and roars were not specifically tested. Full, physical controllers, Android and multiplayer were not separately tested.
 
 [构建说明 / Build instructions](BUILD.md) · [许可范围 / License scope](NOTICE.md) · [MulanPSL-2.0](LICENSE)

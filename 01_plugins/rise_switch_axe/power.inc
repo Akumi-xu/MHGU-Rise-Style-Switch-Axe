@@ -123,8 +123,6 @@ static void resolve_hits(Word a){
         if(!i&&(c->row==14||c->row==16||c->row==17||c->row==18))
             sa_signal(AV_THRUST_CONTACT,a,c->row,0,0);
         if(located&&c->row==25)queue_phial(&point,5);
-        if(c->node==4464&&owns_ground(a)&&combat.node->id==4464&&F(a,0x500)<=35.f&&
-           ((!i&&c->row==52)||(i&&c->row==7)))wire.counter_out=true;
         if(power_state.high>0.f){
             if(located){
                 point.boosted=talent(SA_PHIAL_BOOST)&&rapid_node(c->node)&&state_by_id(c->node)->form;

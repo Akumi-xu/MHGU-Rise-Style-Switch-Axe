@@ -167,7 +167,21 @@ static Word update_ledge(Word a,Word b,Word c,Word d){
 }
 static Word update_carrier(Word a,Word b,Word c,Word d){
     if(combat_active(a)){
-        if(dash_bound(a)){update_wiredash(a);return 0;}
+        if(dash_bound(a)){
+            bool fall=wiredash.phase==DASH_WIREFALL_CAST||wiredash.phase==DASH_WIREFALL_FLIGHT||wiredash.phase==DASH_WIREFALL_LOOP;
+            unsigned item=wiredash.follow>>FALL_ITEM_SHIFT;
+            if(fall){
+                Word pad=gameplay_pad();
+                if(!pad||!fall_item_allowed(FIELD(Word,pad,PAD_HELD)))item=0;
+                else if(FIELD(Word,pad,PAD_PRESSED)&PAD_Y)item=fall_medicine(a);
+            }
+            update_wiredash(a);
+            if(fall&&wiredash.actor==a){
+                if(wiredash.phase==DASH_LAND)wiredash.follow|=FALL_LANDING;
+                wiredash.follow=(wiredash.follow&255)|(item<<FALL_ITEM_SHIFT);
+            }
+            return 0;
+        }
         if(scroll_bound(a)){update_swap(a);return 0;}
         const RiseGroundWeapon *w=rise_ground(active);
         if(w&&FIELD(uint16_t,a,ACTION_GROUP)==16){
@@ -323,4 +337,5 @@ EXPORT void forge_onUpdate(float dt){
     event(RISE_TICK);
     update_hud(a,hud_step,flags,false);
 }
+
 

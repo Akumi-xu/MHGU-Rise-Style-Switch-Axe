@@ -42,7 +42,7 @@ static void wire_enter(Word a,unsigned id,unsigned from){
             wire.drain=0;
             break;
         case 4464:
-            wire.counter_in=wire.counter_out=wire.created=false;
+            wire.counter_in=wire.created=false;
             break;
         case 4465:
             power_state.charge=0;
@@ -245,9 +245,9 @@ static unsigned wire_update(Word a,float f,Word pressed){
             adjust_gauge(a,-(int)SA_DRAIN_VALUE);
         }
         if(!permitted(2,gauge(a)))return play(a,4461,0,10,false);
-    }else if(id==4464&&f>=24.f){
+    }else if(id==4464&&f>=SA_RELEASE_START){
         if(!wire.created){wire.created=true;emit_burst(a,7);}
-        if(wire.counter_in&&wire.counter_out)return play(a,4465,0,10,false);
+        if(wire.counter_in)return play(a,4465,0,10,false);
     }
     return 0;
 }
