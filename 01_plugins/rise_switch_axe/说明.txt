@@ -1,4 +1,4 @@
-崛起风格斩斧 v1.0.21-Recomp
+崛起风格斩斧 v1.1.0-Recomp
 
 MOD 功能
 
@@ -21,7 +21,7 @@ MOD 功能
 4. 装备斩斧，在装备箱的风格列表选择「崛起风格」并确认。再选该行按 A 或 X 打开替换技。L/R 切换红蓝书，A 选择和确认，B 返回。按 X 进入「斩斧设置」，选择「斩斧技能」可预览并保存等级。
 
 
-Rise-Style Switch Axe v1.0.21-Recomp
+Rise-Style Switch Axe v1.1.0-Recomp
 
 Features
 
@@ -42,4 +42,3 @@ Installation
 2. Close the game. If upgrading, move old RiseSwitchAxe and RiseCommon folders outside mods as backups.
 3. Extract the archive into mods/RiseSwitchAxe/ so the plugin is at mods/RiseSwitchAxe/romfs/nativeNX/plugins/rise_switch_axe.nro. Enable the mod and launch the game.
 4. Equip a Switch Axe and confirm Rise Style at the Item Box. Select the same row and press A or X to open Switch Skills. Use L/R to change scrolls, A to select and confirm, and B to go back. Press X and open SA Skills to preview and save skill levels.
-

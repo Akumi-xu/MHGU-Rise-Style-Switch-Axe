@@ -1,12 +1,17 @@
-# 崛起风格斩斧 / Rise-Style Switch Axe · v1.0.21-Recomp
+# 崛起风格斩斧 / Rise-Style Switch Axe · v1.1.0-Recomp
 
 MHGU Recomp · [中文](#中文) · [English](#english)
 
 ## 中文
 
-[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.21-Recomp/Rise-Style-Switch-Axe-v1.0.21-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.21-Recomp/Rise-Style-Switch-Axe-v1.0.21-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.21-Recomp)
+[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.0-Recomp/Rise-Style-Switch-Axe-v1.1.0-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.0-Recomp/Rise-Style-Switch-Axe-v1.1.0-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.0-Recomp)
 
-### 本版更新（自 v1.0.19）
+### v1.1 更新
+
+- 修复[轰龙飞石连续命中打断属性充填反击](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/issues/1)的问题。首次有效受击按原有减伤结算，反击成功动作开始前的连续普通命中不再重复扣血或引发气绝。此前积累的气绝值保留。
+- 正面、侧面和背面均可反击飞石与咆哮。反击斩仍需实际命中才能造成伤害。
+
+### v1.0.20–v1.0.21
 
 - 修复高出力变回斧形态后，待机时反复出现的金白光团和电弧。保留剑形态强化光效和飞翔龙剑的延迟爆炸。
 - 调整属性充填反击。有效窗口内可从任意方向受击触发，无需先砍中怪物。反击伤害仍按实际命中结算。
@@ -45,13 +50,18 @@ MHGU Recomp · [中文](#中文) · [English](#english)
 
 更新前备份旧版，保留角色设置。不要同时加载其他替换斩斧动作或装备箱同一菜单资源的 MOD。停用时先切回公会风格，关闭游戏后移出 `mods/RiseSwitchAxe`。
 
-Windows Recomp 0.22.2、Forge 2.0.0 单人环境使用裁剪版和脚本输入，完成 19 条特效收尾路线。另测背向反击与受身喝药。轰龙飞石、咆哮未专项实测。未单独验证完整版、实体手柄、安卓或联机。
+Windows Recomp 0.22.2、Forge 2.0.0 单人训练任务使用裁剪版和脚本输入。轰龙飞石、近身咆哮、远距离咆哮和蓄力大吼共 20 组测试均触发反击，反击中未出现气绝。未单独实测完整版、实体手柄、高气绝积累、安卓和联机。
 
 ## English
 
-[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.21-Recomp/Rise-Style-Switch-Axe-v1.0.21-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.21-Recomp/Rise-Style-Switch-Axe-v1.0.21-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.21-Recomp)
+[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.0-Recomp/Rise-Style-Switch-Axe-v1.1.0-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.0-Recomp/Rise-Style-Switch-Axe-v1.1.0-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.0-Recomp)
 
-### Changes since v1.0.19
+### What's new in v1.1
+
+- Fixed [Tigrex rock throws interrupting Elemental Burst Counter](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/issues/1). The first hit still deals reduced damage. Additional ordinary hits before the counter animation starts no longer deal damage or cause a stun. Existing stun buildup is preserved.
+- Rock throws and roars can trigger the counter from the front, side or rear. The counterattack still has to connect to deal damage.
+
+### v1.0.20–v1.0.21
 
 - Fixed the recurring gold-white glow and electric arcs when returning to axe idle in Amped State. Sword effects and the delayed Soaring Wyvern Blade explosion remain intact.
 - Elemental Burst Counter can now trigger on eligible incoming hits from any direction during its active window, even if the blade misses. The counterattack still needs to connect to deal damage.
@@ -90,6 +100,6 @@ Windows Recomp 0.22.2、Forge 2.0.0 单人环境使用裁剪版和脚本输入�
 
 Back up the previous version and keep your character settings. Avoid other mods replacing the same Switch Axe motions or Item Box menu assets. To uninstall, select Guild Style, close the game and move `mods/RiseSwitchAxe` out of the mods folder.
 
-Tested 19 effect cleanup sequences with scripted inputs in single-player using ARC-Trimmed on Windows Recomp 0.22.2 and Forge 2.0.0. Separate tests covered rear hits during counters and potion use after Wirefall. Tigrex rock throws and roars were not specifically tested. Full, physical controllers, Android and multiplayer were not separately tested.
+All 20 scripted Tigrex tests triggered the counter without a stun during the counter window. Tests covered rock throws, close and distant roars, and charged roars in single-player training on Windows Recomp 0.22.2 with Forge 2.0.0 and ARC-Trimmed. Full, physical controllers, high pre-existing stun buildup, Android and multiplayer were not separately tested.
 
 [构建说明 / Build instructions](BUILD.md) · [许可范围 / License scope](NOTICE.md) · [MulanPSL-2.0](LICENSE)

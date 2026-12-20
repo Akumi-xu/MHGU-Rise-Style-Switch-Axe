@@ -45,10 +45,18 @@ static Word sa_guard_hp(Word a,Word value,Word c,Word d){
     }
     return hp_orig(a,value,c,d);
 }
+/* GU tests the KO meter again at 4ef294 even after accepting armor.
+ * Preserve buildup from earlier hits, only discard the countered hit's gain. */
+static Word reflex_actor,reflex_ko;
+static void protect_reflex(Word a){
+    if(a&&a==reflex_actor&&U(a,0x2898)>reflex_ko)U(a,0x2898)=reflex_ko;
+}
 static Word sa_guard_flinch(Word a,Word b,Word c,Word d){
+    protect_reflex(a);
     return a&&(a==armor_actor||a==light_actor)?1:flinch_orig(a,b,c,d);
 }
 static Word sa_guard_armor(Word a,Word type,Word c,Word d){
+    protect_reflex(a);
     if(a&&a==armor_actor)switch(type){
         /* GU 4f170c uses the same armor gate for types 2 through 6. */
         case 2:case 3:case 4:case 5:case 6:case 7:case 10:case 13:case 18:case 19:case 30:case 31:case 49:return 1;
@@ -66,6 +74,13 @@ static Word sa_damage(Word a,Word b,Word c,Word d){
      * the axe. Stop zero-damage reactions before GU queues their stagger;
      * damaging hits still use the native HP path with the FSM reduction. */
     if(counter){
+        /* A rock and the foreleg can arrive separately before the F24
+         * handoff. Commit the first hit once, like the success i-frames. */
+        if(wire.counter_in){
+            BYTE(a,0x31e0)=0;
+            forge_log(1,"[rise-sa] reflex follow f=%u type=%u",(unsigned)f,type);
+            return damage_orig(a,b,c,d);
+        }
         wire.counter_in=true;
         if(!H(a,0x321c)){
             BYTE(a,0x31e0)=0;
@@ -104,7 +119,13 @@ static Word sa_damage(Word a,Word b,Word c,Word d){
               compress?SA_COMP_RATE:success?SA_SUCCESS_RATE:
               armed?(f<SA_WAIT_END?SA_WAIT_RATE:SA_RELEASE_RATE):0;
     debit_actor=reduction?a:0;
+    Word old_reflex=reflex_actor,old_ko=reflex_ko;
+    reflex_actor=counter?a:0;
+    reflex_ko=counter?U(a,0x2898):0;
     Word ret=damage_orig(a,b,c,d);
+    protect_reflex(a);
+    if(counter)forge_log(1,"[rise-sa] reflex ko=%u->%u",reflex_ko,U(a,0x2898));
+    reflex_actor=old_reflex;reflex_ko=old_ko;
     light_actor=old_light;armor_actor=old;debit_actor=prev;reduction=last;
     forge_log(1,"[rise-sa] defend node=%u f=%u reflex=%u type=%u hp=%u->%u",id,(unsigned)f,counter,type,before,H(a,0x13d6));
     return ret;
