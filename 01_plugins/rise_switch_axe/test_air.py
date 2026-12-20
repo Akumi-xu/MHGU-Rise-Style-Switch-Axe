@@ -106,6 +106,14 @@ unsigned test(unsigned unused){
     F(a,0x44)=34.f;EXPECT(!sa_keep_terrain(a));
     combat.node=state_by_id(4081);H(a,0x4b4)=0x500+live_slot(combat.node);
     F(a,0x44)=64.f;EXPECT(!sa_keep_terrain(a));
+    static const unsigned morph[]={4080,4109,4110,4112,4113,4114,4115,4326,4410,4412,4442,4218,4219,4221,4222,4450,4451,4453,4454};
+    for(unsigned i=0;i<sizeof morph/sizeof *morph;i++){
+        combat.node=state_by_id(morph[i]);H(a,0x4b4)=0x500+live_slot(combat.node);
+        F(a,0x44)=125.f;EXPECT(!sa_keep_terrain(a));
+        BYTE(a,0x2505)=2;F(a,0x44)=64.f;U(a,0x332c)=25;
+        EXPECT(sa_keep_terrain(a)&&F(a,0x44)==4.f&&!BYTE(a,0x2505)&&U(a,0x332c)==25);
+    }
+    combat.node=state_by_id(4081);H(a,0x4b4)=0x500+live_slot(combat.node);
     power_state.owner=a;
     BYTE(a,0x3025)=1;
     H(a,0x3054)=13;

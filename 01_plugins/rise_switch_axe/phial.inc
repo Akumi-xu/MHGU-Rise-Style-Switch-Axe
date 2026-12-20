@@ -71,13 +71,9 @@ static Word position_phial(Word manager){
         F(sphere,16)=F(a,0x48)+150.f*sa_sin(yaw+16384);
         return result;
     }
-    Word mat=same_monster(a,p->target)?joint_matrix(p->target.ptr,p->joint):0;
-    if(!mat){BYTE(hit,5)=0;F(sphere,4)=0.f;return result;}
-    for(unsigned j=0;j<3;j++){
-        float world=F(mat,48+4*j);
-        for(unsigned k=0;k<3;k++)world+=F(mat,16*k+4*j)*p->local[k];
-        F(sphere,8+4*j)=world;
-    }
+    float pos[3];
+    if(!sa_point(a,p,pos)){BYTE(hit,5)=0;F(sphere,4)=0.f;return result;}
+    for(unsigned j=0;j<3;j++)F(sphere,8+4*j)=pos[j];
     return result;
 }
 static bool ensure_shapes(void){

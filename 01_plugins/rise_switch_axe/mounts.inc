@@ -52,6 +52,3 @@ static void joint_at(Word a,unsigned mount,float *pos){
     }
 #endif
 }
-static unsigned pressure_joint(unsigned id){
-    return id==53||id==5001?VENT:NOZZLE;
-}

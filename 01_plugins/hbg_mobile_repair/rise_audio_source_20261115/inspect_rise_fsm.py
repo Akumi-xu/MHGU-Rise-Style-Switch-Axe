@@ -73,7 +73,7 @@ def parse_rsz(d, base, *, schemas=META):
     return out, pos
 
 
-def parse_nodes(d, *, include_state_events=False):
+def parse_nodes(d, *, include_state_events=False, include_tags=False):
     base = 64
     assert d[4:8] == b"mfs2" and d[base:base + 4] == b"BHVT"
     pos = base + struct.unpack_from("<Q", d, base + 8)[0]
@@ -107,10 +107,11 @@ def parse_nodes(d, *, include_state_events=False):
         actions = two(2)
         read("i")
         attr = read("H")
+        tags = []
         if attr & 0x20:
             read("H")
             read("II")
-            array(read("i"))
+            tags = array(read("i"))
             read("??")
         else:
             read("H")
@@ -132,6 +133,8 @@ def parse_nodes(d, *, include_state_events=False):
         out.append(dict(id=ident, name=name, parent=parent, at=hex(start), children=children,
                         selector=selector, actions=actions, states=states,
                         transitions=transitions, allstates=allstates))
+        if include_tags:
+            out[-1]["tags"] = tags
         if include_state_events:
             out[-1]["state_events"] = state_events
     return out, pos

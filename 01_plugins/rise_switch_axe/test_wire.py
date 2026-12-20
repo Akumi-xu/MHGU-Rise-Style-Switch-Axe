@@ -43,6 +43,8 @@ unsigned test(unsigned unused){
     EXPECT(sa_art_id(0,1,0)==WIRE_STEP&&sa_art_id(0,1,1)==COUNTER);
     EXPECT(arts[COUNTER].cost==2&&arts[COUNTER].cooldown==300);
     EXPECT(arts[WYVERN_AIR].cooldown==800&&arts[WYVERN].cooldown==1000);
+    EXPECT(wire_opener(4085,0)&&wire_opener(4047,0)&&wire_opener(4057,1)&&wire_opener(4098,1));
+    EXPECT(!wire_opener(4085,1)&&!wire_opener(4057,0)&&!wire_opener(4110,0));
     EXPECT(sizeof sa_edges/sizeof *sa_edges==431);
     for(unsigned i=0;i<sizeof sa_edges/sizeof *sa_edges;i++){
         const struct SaArtEdge *w=sa_edges+i;

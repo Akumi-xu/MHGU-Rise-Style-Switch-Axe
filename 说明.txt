@@ -1,8 +1,11 @@
-﻿崛起风格斩斧 v1.0.10-Recomp
+﻿崛起风格斩斧 v1.0.19-Recomp
 
 MOD 功能
 
 • 斩斧支持斧剑变形连段、斧强化、高出力、瓶追击、属性解放、零距离解放和压缩解放，配有专用动作、音效、特效和剑槽显示。金刚连斧、强化敲打、属性充填反击、各类解放及飞翔龙剑延迟爆炸等招式带有镜头震动。
+• 剑击电光、变形火花、属性解放连刺和终爆使用 GU 原版特效。零距离解放、压缩解放、瓶追击与铁虫丝技沿用 GU 素材。普通挥砍不附加刀光。
+• 零距离解放会随怪物部位移动。连刺命中时刺入处闪光，加压后出现短电弧。完整终结和提前引爆的强度不同。
+• 斧强化使斧刃泛出琥珀光，高出力带有间歇的金白色电弧。强力招式在发力前短暂聚光，飞翔龙剑在引爆前照亮爆点。
 • 支持手柄震动，随游戏内震动开关启用。空挥、命中、反击及解放终结有不同反馈。
 • 沿用角色选择的猎人语音。普通攻击随机短喝，强力招式在关键动作发声。连续挥舞和解放连刺不会逐次喊叫。
 • 红书和蓝书可分别设置突进攻击、解放终结、挥舞后变形及两组铁虫丝技。战斗中按 ZL+X+A 切换书页，可衔接先驱或触发合气。
@@ -18,11 +21,14 @@ MOD 功能
 4. 装备斩斧，在装备箱的风格列表选择「崛起风格」并确认。再选该行按 A 或 X 打开替换技。L/R 切换红蓝书，A 选择和确认，B 返回。按 X 进入「斩斧设置」，选择「斩斧技能」可预览并保存等级。
 
 
-Rise-Style Switch Axe v1.0.10-Recomp
+Rise-Style Switch Axe v1.0.19-Recomp
 
 Features
 
 • Axe and sword morph combos, Axe Boost, Amped State, phial follow-ups, Element Discharge, Zero Sum Discharge and Compressed Finishing Discharge, with custom animations, audio, effects and gauges. Camera shake accompanies Invincible Gambit, Heavy Slam, Elemental Burst Counter, discharge attacks and the delayed blast of Soaring Wyvern Blade.
+• Sword sparks, morph effects, discharge thrusts and explosions use the original GU effects. Zero Sum Discharge, Compressed Finishing Discharge, phial follow-ups and Silkbind attacks reuse GU assets. Regular swings have no extra slash trails.
+• Zero Sum Discharge follows the struck body part. Each hit flashes at the point of contact, with short electrical arcs as pressure builds. An early discharge produces a smaller blast.
+• Axe Boost adds an amber glow to the axe head. Amped State adds intermittent golden arcs. Heavy attacks flare briefly before the strike, and Soaring Wyvern Blade lights up the blast point just before detonation.
 • Controller rumble follows the in-game vibration setting, with distinct feedback for swings, hits, counters and finishers.
 • Uses your equipped hunter voice. Light attacks occasionally trigger a grunt. Heavy moves emphasize key moments without repeating calls on every swing or discharge tick.
 • Each scroll has three weapon choices and two Silkbind slots. Press ZL+X+A to swap scrolls, use Swap Evade or trigger Redirection.

@@ -128,8 +128,9 @@ void sa_capture_wire(Word a,unsigned key,unsigned bugs,struct SaWirePress *press
     bool owned=owns_ground(a);
     if(owned){
         n=combat.node->id;
-        movement=evade_walk(n)||escape_by_id(n)||combat.node->mid==619||combat.node->mid==629;
-        if(!movement&&!flight_id(n)&&n!=4141)return;
+        /* Ground attack links also need their exact pre-input frame.
+         * Never reinterpret an airborne follow-up as a grounded cast. */
+        movement=!flight_id(n)&&n!=4141;
     }else if(H(a,0x2506)==4){
         bool walk=H(a,0x250a)==1;
         n=U(a,0x3328)?(walk?4148:4193):(walk?529:553);
@@ -169,6 +170,28 @@ bool sa_request(const RiseContext *ctx,unsigned key,float elapsed,const struct S
     combat.pending=0;
     combat.reserve.key=0;
     return true;
+}
+/* An X/A pressed just before ZL can already have started the first
+ * swing. Limit the correction to untouched idle/walk openers. */
+static bool wire_opener(unsigned n,unsigned key){
+    if(key)return n==4098||n==4057;
+    return n==4081||n==4085||n==4211||n==4042||n==4047;
+}
+bool sa_promote_wire(const RiseContext *ctx,unsigned key,unsigned before){
+    Word a=ctx->actor;
+    if(!owns_ground(a)||BYTE(a,0x2505)||!(BYTE(a,0x2749)&1)||!damage_orig||
+       !wire_opener(combat.node->id,key)||F(a,0x500)>9.f||combat.next_hit||
+       combat.pending||wire.pending||BYTE(a,0x3025))return false;
+    unsigned id=sa_art_id(ctx->options,ctx->page,key);
+    const struct SaArtEdge *e=wire_gate(combat.node->form?3987:236,id,0.f);
+    if(!e||ctx->available<arts[id].cost)return false;
+    unsigned paid=U(a,0x332c);
+    /* Native openers and managed walks both debit four on sword start.
+     * Only restore an observed debit, never award gauge during free sword. */
+    if(combat.node->delta==-4&&before<=100&&paid+4==before)U(a,0x332c)=before;
+    if(wire_start(a,id,intent(a,0,true),e->blend))return true;
+    U(a,0x332c)=paid;
+    return false;
 }
 static unsigned wire_update(Word a,float f,Word pressed){
     unsigned id=combat.node->id;

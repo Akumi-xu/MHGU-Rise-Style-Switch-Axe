@@ -58,6 +58,7 @@ bool sa_draw_owned(Word a);
 struct SaWirePress { uint16_t source,yaw; uint8_t direction; bool moving,reserved; float frame; };
 void sa_capture_wire(Word a,unsigned key,unsigned bugs,struct SaWirePress *press);
 bool sa_chord_waiting(unsigned source);
+bool sa_promote_wire(const RiseContext *ctx,unsigned key,unsigned before);
 bool sa_request(const RiseContext *ctx,unsigned key,float elapsed,const struct SaWirePress *press);
 float sa_wind_speed(Word a);
 bool sa_pay(Word a,unsigned id,unsigned cost,unsigned cooldown);

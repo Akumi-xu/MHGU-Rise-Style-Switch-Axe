@@ -1,12 +1,19 @@
-# 崛起风格斩斧 / Rise-Style Switch Axe · v1.0.10-Recomp
+# 崛起风格斩斧 / Rise-Style Switch Axe · v1.0.19-Recomp
 
 MHGU Recomp · [中文](#中文) · [English](#english)
 
 ## 中文
 
-[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.10-Recomp/Rise-Style-Switch-Axe-v1.0.10-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.10-Recomp/Rise-Style-Switch-Axe-v1.0.10-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.10-Recomp)
+[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.19-Recomp/Rise-Style-Switch-Axe-v1.0.19-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.19-Recomp/Rise-Style-Switch-Axe-v1.0.19-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.19-Recomp)
 
-### 自 v1.0.0 以来的更新
+### 本版更新（自 v1.0.10）
+
+- 修复翻滚和连招中普通追击抢先发动的问题。在虫技可用的重叠窗口内，按住 X 或 A 后最多 4 帧内补按 ZL 也能发动虫技。单键追击在这些窗口最多等待 4 帧，松键可提前执行。
+- 修复小台阶打断剑变斧和地面虫技的问题。普通斧转剑仍需剑槽超过 35 点，低槽时保留装填。
+- 改善零距离属性解放对头、翼、腿和尾部的跟随。挂点深入地面超过约 2 米时提前引爆，避免角龙出土把猎人重新拉起。
+- 使用 GU 原生特效统一剑形态电光、强化、解放和虫技表现，减少变形与收刀后的残留。
+
+### 早期版本更新
 
 - 新增猎人战斗配音和手柄震动，调整反击提示、虫技与终结爆炸的音效、特效和镜头震动。
 - 零距离属性解放跟随刺中的部位转向，减少头部、翼部、尾部和腿部的推挤偏移。附着时抵抗普通击飞并减伤，气绝仍可打断。
@@ -31,13 +38,20 @@ MHGU Recomp · [中文](#中文) · [English](#english)
 
 更新前备份旧版，保留角色设置。不要同时加载其他替换斩斧动作或装备箱同一菜单资源的 MOD。停用时先切回公会风格，关闭游戏后移出 `mods/RiseSwitchAxe`。
 
-Windows Recomp 0.22.2、Forge 2.0.0 单人环境已验证装备箱、替换技、技能设置与训练战斗。本次重点复测招式防护。未实测实体手柄震感，两个发行包未分别复测。安卓和联机未验证。
+Windows Recomp 0.22.2、Forge 2.0.0 单人环境已验证装备箱、替换技、技能设置与训练战斗。本轮使用脚本输入和裁剪资源，完成 8 条旧版对照与 14 条修复后路线，涵盖翻滚、连招、台阶、虫技和变形。未单独实测完整版、实体手柄、安卓或联机。
 
 ## English
 
-[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.10-Recomp/Rise-Style-Switch-Axe-v1.0.10-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.10-Recomp/Rise-Style-Switch-Axe-v1.0.10-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.10-Recomp)
+[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.19-Recomp/Rise-Style-Switch-Axe-v1.0.19-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.0.19-Recomp/Rise-Style-Switch-Axe-v1.0.19-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.0.19-Recomp)
 
-### Changes since v1.0.0
+### Changes since v1.0.10
+
+- Fixed normal follow-ups taking priority over Silkbinds after rolls and during combos. When both moves are available, hold X or A and press ZL within four frames. A normal follow-up may wait up to four frames in these windows. Release the button to act sooner.
+- Fixed small drops interrupting sword-to-axe morphs and grounded Silkbinds. A normal axe-to-sword morph still requires more than 35 gauge points. Low gauge still triggers a reload.
+- Improved Zero Sum Discharge tracking on heads, wings, legs and tails. If the contact point sinks more than about two metres below ground, the discharge ends with an early explosion so a resurfacing Diablos cannot pull the hunter back up.
+- Reworked sword electricity, buffs, discharges and Silkbinds using native GU effects and reduced lingering effects after morphing or sheathing.
+
+### Earlier updates
 
 - Added hunter voice lines and controller rumble. Updated counter cues, Silkbind effects, finisher sounds and camera shake.
 - Zero Sum Discharge now follows the struck body part more closely, reducing displacement on heads, wings, tails and legs. The attached hunter resists ordinary knockback and takes reduced damage. Stun can still interrupt the attack.
@@ -62,6 +76,6 @@ Windows Recomp 0.22.2、Forge 2.0.0 单人环境已验证装备箱、替换技�
 
 Back up the previous version and keep your character settings. Avoid other mods replacing the same Switch Axe motions or Item Box menu assets. To uninstall, select Guild Style, close the game and move `mods/RiseSwitchAxe` out of the mods folder.
 
-The Item Box, Switch Skills, skill settings and training combat were tested in single-player on Windows Recomp 0.22.2 with Forge 2.0.0. This update focused on hit protection. Physical controller feedback was not verified. The two distribution archives were not separately playtested. Android and multiplayer remain untested.
+The Item Box, Switch Skills, skill settings and training combat were tested in single-player on Windows Recomp 0.22.2 with Forge 2.0.0. This round used scripted inputs and trimmed resources for 8 baseline and 14 post-fix routes covering rolls, combos, ledges, Silkbinds and morphs. The Full edition, physical controllers, Android and multiplayer were not separately tested this round.
 
 [构建说明 / Build instructions](BUILD.md) · [许可范围 / License scope](NOTICE.md) · [MulanPSL-2.0](LICENSE)

@@ -23,12 +23,20 @@ static Word wire_floor(Word a,Word b,Word c,Word d){
     return result;
 }
 static struct RiseWireRequest recovery;
-static struct {unsigned face;float delay;bool drawn;struct SaWirePress press;} pending;
+static struct {unsigned face;float delay,pause;bool drawn,late;struct SaWirePress press;} pending;
+static struct {
+    unsigned face,gauge,before;
+    float age;
+    bool idle,link;
+    struct SaWirePress press;
+} lead;
 
 bool sa_chord_waiting(unsigned source){
     return pending.face&&pending.drawn&&pending.press.reserved&&pending.press.source==source;
 }
 static void clear_keys(void){
+    lead.face=0;
+    lead.idle=false;
     pending.face=0;
     recovery.remaining=0.f;
 }
@@ -37,6 +45,8 @@ static void update_keys(Word a){
     if(!pad){clear_keys();return;}
     unsigned held=FIELD(Word,pad,PAD_HELD),pressed=FIELD(Word,pad,PAD_PRESSED);
     if(FIELD(uint16_t,a,ACTION_GROUP)==64){
+        lead.face=0;
+        lead.idle=false;
         pending.face=0;
         unsigned edge=rise_recovery_edge(held,pressed,PAD_ZL|PAD_B);
         if(rise_request_ready(&recovery,FIELD(uint16_t,a,ACTION_NO),edge,ctx.step)&&try_wirefall(a))
@@ -47,6 +57,25 @@ static void update_keys(Word a){
     bool drawn=FIELD(uint8_t,a,DRAWN)&1;
     unsigned mask=PAD_X|PAD_A;
     unsigned faces=(held&PAD_ZL)?(pressed&mask):0;
+    /* Both press orders share the four-frame chord window. Never delay
+     * an ordinary swing or reinterpret an old held button as a new cast. */
+    lead.age+=ctx.step;
+    if(!drawn||(held&(PAD_L|PAD_R|PAD_ZR|PAD_B|PAD_Y))||
+       (held&mask)!=lead.face||lead.age>4.01f)lead.face=0;
+    bool late=!faces&&(pressed&PAD_ZL)&&(held&PAD_ZL)&&lead.face;
+    if(late)faces=lead.face;
+    if(held&PAD_ZL)lead.face=0;
+    else if(drawn&&!(held&(PAD_L|PAD_R|PAD_ZR|PAD_B|PAD_Y))&&
+            (pressed&mask)&&(held&mask)!=mask){
+        /* Keep the original evade/attack window, not the later ZL frame. */
+        lead.link=!lead.idle;
+        if(lead.link)sa_capture_wire(a,(pressed&mask)==PAD_A,free_count(),&lead.press);
+        lead.face=(!lead.link||lead.press.reserved)?pressed&mask:0;
+        lead.before=lead.gauge;
+        lead.age=0.f;
+    }
+    lead.idle=drawn&&scroll_idle(a)&&!FIELD(uint8_t,a,PHYSICS_MODE);
+    lead.gauge=FIELD(Word,a,0x332c);
     if((held&PAD_ZL)&&(((held&mask)==mask&&(pressed&(PAD_ZL|mask)))||
        (faces&&pending.face&&pending.face!=faces))){
         pending.face=0;
@@ -60,22 +89,30 @@ static void update_keys(Word a){
     }
     if(faces){
         pending.face=faces;
-        pending.delay=4.f;
+        pending.pause=0.f;
+        pending.late=late&&!lead.link;
+        pending.delay=late?4.f-lead.age:4.f;
         pending.drawn=drawn;
-        if(drawn)sa_capture_wire(a,faces==PAD_A,free_count(),&pending.press);
+        if(late&&lead.link)pending.press=lead.press;
+        else if(drawn)sa_capture_wire(a,faces==PAD_A,free_count(),&pending.press);
         return;
     }
     if(!pending.face)return;
     if(drawn!=pending.drawn){pending.face=0;return;}
     pending.delay-=ctx.step;
-    if(pending.delay>0)return;
+    /* A released chord is complete. Preserve its actual age when
+     * checking the command window, even on a one-frame tap. */
+    if(pending.delay>0&&(!drawn||((held&PAD_ZL)&&(held&pending.face))))return;
     unsigned key=pending.face==PAD_A;
     pending.face=0;
     if(drawn){
         ctx.available=free_count();
         ctx.held=held;
         ctx.pressed=pressed;
-        if(!dash_bound(a)&&!scroll_bound(a))sa_request(&ctx,key,4.f-pending.delay,&pending.press);
+        if(!dash_bound(a)&&!scroll_bound(a)){
+            if(pending.late&&sa_promote_wire(&ctx,key,lead.before))return;
+            sa_request(&ctx,key,4.f-pending.delay,&pending.press);
+        }
     }
     else queue_wiredash_input(a,key?DASH_LOW:DASH_HIGH);
 }
@@ -272,7 +309,8 @@ EXPORT void forge_onUpdate(float dt){
     if(frozen||!hud_step||menu){
         /* A stationary motion clock pauses combat, not the HUD. */
         update_hud(a,hud_step,flags,menu);
-        clear_keys();
+        if(menu||!hud_step||!pending.drawn||!pending.face||
+           (pending.pause+=hud_step)>4.f)clear_keys();
         return;
     }
     if(!(dash_bound(a)&&wiredash.phase==DASH_HANG))tick_pool(a,ctx.step);

@@ -4,7 +4,7 @@ enum { SA_EXTRA=0xb8, SA_WAIT=300, SA_AMP_TIME=2700, SA_AXE_TIME=3600 };
 struct SaHud sa_hud;
 struct SaTarget { Word ptr,uid,pose,map; };
 struct SaContact { unsigned id,row,node; bool live; };
-struct SaPending { struct SaTarget target; unsigned joint,row; float local[3],delay; bool boosted; };
+struct SaPending { struct SaTarget target; unsigned joint,row; float local[3],delay; bool boosted,surface; };
 static struct {
     unsigned bottle,limit,charge;
     float high,fade,refill;
@@ -15,8 +15,9 @@ static struct {
     float offset[3];
     float right[3],forward[3];
     int twist;
-    float last_root[3],blade_slide;
-    bool catching_up;
+    float last_root[3],blade_slide,travel[3],floor_lift;
+    bool catching_up,flinch_step,flinch_wait;
+    Word last_action;
     uint16_t hunter_yaw,monster_yaw;
     bool grab;
 } power_state;
@@ -184,6 +185,10 @@ static void weapon_hit(Word a,unsigned slot,unsigned row,unsigned mv,const struc
 static float sa_sin(uint16_t heading);
 static bool sa_point(Word a,const struct SaPending *p,float *pos){
     if(!same_monster(a,p->target))return false;
+    if(p->surface){
+        for(unsigned i=0;i<3;i++)pos[i]=p->local[i];
+        return true;
+    }
     Word mat=joint_matrix(p->target.ptr,p->joint);
     if(!mat)return false;
     for(unsigned i=0;i<3;i++){
@@ -195,7 +200,11 @@ static bool sa_point(Word a,const struct SaPending *p,float *pos){
 /* Read the same bone-local point used by the latched damage shape.
  * Called once per tick, never from the effect submission hook. */
 bool sa_latch_light(Word a,float *at){
-    return owns_ground(a)&&attached_node(combat.node->id)&&sa_point(a,&power_state.attached,at);
+    if(!owns_ground(a)||!attached_node(combat.node->id)||!sa_point(a,&power_state.attached,at))return false;
+    /* The local point may roll under the floor. Keep the light on
+     * the reachable blade, leaving the damage capsule on the bone. */
+    at[1]+=power_state.floor_lift;
+    return true;
 }
 static void emit_burst(Word a,unsigned row){
     const struct Impact *h=bursts+row;
@@ -215,6 +224,7 @@ static void emit_burst(Word a,unsigned row){
         pos[1]=F(a,0x44)+90.f;
         pos[2]=F(a,0x48)+150.f*sa_sin(H(a,0xfec)+16384u);
     }else if(!sa_point(a,&power_state.emitted,pos))return;
+    if(row==2||row==3)pos[1]+=power_state.floor_lift;
     sa_signal(AV_BURST,a,row,0,pos);
     forge_log(1,"[rise-sa] burst=%u power=%u id=%u",row,h->power,H(r,0x3054));
 }

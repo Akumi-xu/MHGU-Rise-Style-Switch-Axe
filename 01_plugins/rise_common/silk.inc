@@ -122,7 +122,7 @@ static void update_silk(Word a){
 static bool draw_sa_strip(Word g,Word effect,Word resource);
 static void draw_strip(Word g,Word r,Word p,Word out){
     Word effect=FIELD(Word,g,8),res=effect?FIELD(Word,effect,0xf4):0;
-    if(res&&(res==shared_effect[SW_SA_VOLTAGE]||res==shared_effect[SW_SA_ORBIT])&&!draw_sa_strip(g,effect,res))return;
+    if(res&&res==shared_effect[SW_SA_ORBIT]&&!draw_sa_strip(g,effect,res))return;
     if(res&&(res==shared_effect[SW_SILK_LINE]||res==shared_effect[SW_SILK_LINE_HANG])){
         if(!silk_owner(ctx.actor)||effect!=silk_child(&silk.strip)||(silk.kind<16&&!dash_bound(ctx.actor)))return;
         Word particle=FIELD(Word,g,0xb0),offset=FIELD(uint16_t,g,0xd4);
@@ -146,9 +146,16 @@ static void draw_strip(Word g,Word r,Word p,Word out){
     native_strip(g,r,p,out);
 }
 static bool draw_aiki(Word generator);
+static bool sa_place_light(Word g,Word effect,Word resource);
+static bool mounted_model(unsigned k){
+    return k==SW_SA_CHARGE||k==SW_SA_SURGE||k==SW_SA_BITE||k==SW_SA_PRESSURE;
+}
 static void draw_bug(Word g,Word r,Word p,Word out){
     Word effect=FIELD(Word,g,8),res=effect?FIELD(Word,effect,0xf4):0;
-    if(res&&res==shared_effect[SW_AIKI]){
+    if(res&&(res==shared_effect[SW_SA_CHARGE]||res==shared_effect[SW_SA_SURGE]||
+             res==shared_effect[SW_SA_BITE]||res==shared_effect[SW_SA_PRESSURE])){
+        if(!sa_place_light(g,effect,res))return;
+    }else if(res&&res==shared_effect[SW_AIKI]){
         if(!draw_aiki(g))return;
     }else if(res&&(res==shared_effect[SW_WIREBUG]||res==shared_effect[SW_WIREBUG_HANG])){
         if(!silk_owner(ctx.actor)||effect!=silk_child(&silk.bug)||(silk.kind<16&&!dash_bound(ctx.actor)))return;

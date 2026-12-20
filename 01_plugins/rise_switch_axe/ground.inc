@@ -22,6 +22,8 @@ static struct {
     unsigned next_hit,sub,spent,swings;
     float since_x,free_sword;
     float assist,since_a,previous,stamina;
+    unsigned pair_face,bugs;
+    float pair_time;
     float stride[3];
     bool carry;
 } combat;
@@ -251,6 +253,7 @@ static void ground_event(unsigned event,const RiseContext *ctx){
             forge_hook_create((void*)site,(void*)equipment,(void**)&equip_next);
         if(!equip_next)forge_log(2,"[rise-sa] equipment unavailable, GU retained");
     }
+    combat.bugs=ctx->available;
     combat.page=ctx->page;
     combat.options=ctx->options;
     if(event==RISE_EXIT||event==RISE_AREA||event==RISE_ENTER){
@@ -401,6 +404,7 @@ static unsigned play(Word a,unsigned id,float start,unsigned blend,bool paid){
     if(id!=4067)combat.since_x=0.f;
     if(id==4065||id==4205||id==4206)power_state.attached.target.ptr=0;
     if(!((id==4208||id==4072)&&air_thrust(from)))power_state.grab=false;
+    combat.pair_face=0;
     combat.previous=start;
     combat.pending=0;
     combat.reserve.key=0;
@@ -720,6 +724,13 @@ static unsigned ground_update(Word a,Word held,Word pressed){
             face(a,next);
         }
     }
+    if(high_latch(a,s->id)&&begin_latch(a)){
+        /* Cancel the remaining dive only after a successful bind.
+         * The latch now owns motion until recoil or interruption. */
+        F(a,0x1010)=F(a,0x1014)=F(a,0x1018)=0.f;
+        F(a,0x1024)=-.44f;
+        return play(a,4132,0,4,false);
+    }
     if(wire_update(a,f,pressed))return 1;
     if(moving_landing(s->id)&&H(a,0x1410)>=50){
         unsigned limit=(unsigned)(F(a,0x1c)*938.7347f+.5f);
@@ -729,7 +740,10 @@ static unsigned ground_update(Word a,Word held,Word pressed){
         power_state.grab=false;
         if(begin_latch(a))return play(a,4132,0,4,false);
     }
-    if(attached_node(s->id)&&!follow_latch(a,s->id,f))return drop_latch(a);
+    if(attached_node(s->id)){
+        if(!follow_latch(a,s->id,f))return drop_latch(a);
+        if(power_state.attached.surface&&s->id!=4141)return play(a,4141,0,4,false);
+    }
     strike(a,f);
     /* Allow the follow-up button while ZL is still down. These nodes
      * expose no same-key Silkbind entry. */
@@ -767,13 +781,31 @@ static unsigned ground_update(Word a,Word held,Word pressed){
      * step, so flush a reserved F92 command before the release fallback. */
     float last=motions[s->mid].length-1.f;
     float at=f+F(a,0x1c)>=last?last:f;
-    if(dispatch_gate(a,at))return 1;
+    /* A buffered X/A can open before the common chord resolver runs.
+     * Keep its gate only while that single button is held and the same
+     * source actually offers a paid Silkbind. R, dodge and X+A bypass it. */
+    if(key){
+        combat.pair_face=0;
+        if((key==SA_X||key==SA_A)&&combat.pending&&combat.buffered.key==key&&
+           !evade_walk(s->id)&&!flight_id(s->id)&&s->id!=4141){
+            unsigned art=sa_art_id(combat.options,combat.page,key==SA_A);
+            if(combat.bugs>=arts[art].cost&&wire_gate(s->id,art,f)){
+                combat.pair_face=key==SA_X?X:A;
+                combat.pair_time=4.f;
+            }
+        }
+    }else if(combat.pair_face)combat.pair_time-=F(a,0x1c);
+    bool pairing=combat.pair_face&&((held&(X|A|L))==combat.pair_face)&&
+                 (combat.pair_time>.01f||((pressed&ZL)&&combat.pair_time>=-.01f));
+    bool waiting=sa_chord_waiting(s->id);
+    if(!pairing&&!waiting)combat.pair_face=0;
+    if((!combat.pair_face||at>=last)&&dispatch_gate(a,at))return 1;
     /* Group action callbacks precede the common X+A chord resolver. On
      * this tick an input can coincide with e.g. MOT10's F38 move edge.
      * The next ticks are covered by the actual queued request. */
     bool chord=(held&ZL)&&!(held&L)&&((pressed&(X|A))||
         ((pressed&ZL)&&(held&(X|A))==(X|A)));
-    if(!combat.pending&&!wire.pending&&!chord&&!sa_chord_waiting(s->id)&&walk_exit(a,s,at))return 1;
+    if(!combat.pending&&!wire.pending&&!chord&&!waiting&&walk_exit(a,s,at))return 1;
     if(gait_loop(s->id))return 1;
     /* Terrain FSM gives fresh commands priority over IsGround. */
     if(ledge_source(s->id)&&(!BYTE(a,0x2505)||

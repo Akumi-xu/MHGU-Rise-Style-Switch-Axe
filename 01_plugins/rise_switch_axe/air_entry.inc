@@ -35,7 +35,12 @@ bool sa_keep_terrain(Word a){
     /* The horizontal root of a landing can cross another short lip in
      * its input window. Use the CB limit only on attack landings and
      * paid ground windups. Regular ledge departures still go to GU. */
-    if(n!=4227&&n!=4230&&n!=4238){
+    /* Sword-to-axe changes set the form on entry. A short step must not
+     * return that same R to GU as a new axe-to-sword/reload request. */
+    bool to_axe=n==4080||n==4442||(!combat.node->form&&rapid_node(n)&&!flight_id(n));
+    bool silk=n==4218||n==4219||n==4221||n==4222||n==4227||n==4230||n==4238||
+              n==4450||n==4451||n==4453||n==4454;
+    if(!to_axe&&!silk){
         unsigned i=0;
         while(i<sizeof air_touch/sizeof *air_touch&&air_touch[i].land!=n)i++;
         if(i==sizeof air_touch/sizeof *air_touch)return false;

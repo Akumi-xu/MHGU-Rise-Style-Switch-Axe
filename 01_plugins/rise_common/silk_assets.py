@@ -56,8 +56,7 @@ def build(run):
     for path,kind in members:
         if path.startswith('effect/rise_sa/') and kind==EFX:
             from rebuild_gu_vfx import TEX,EAN
-            texture={'effect/rise_sa/voltage':'effect/rise_sa/ion',
-                     'effect/rise_sa/orbit':'effect/rise_sa/filament'}.get(path,path+'_a')
+            texture='effect/rise_sa/filament' if path=='effect/rise_sa/orbit' else path+'_a'
             if not rank[texture,TEX]<rank[texture,EAN]<rank[path,EFX]<rank[root]:
                 raise ValueError('GU texture / animation / emitter / PEL load order')
     (out/'rise_base_wire.arc').write_bytes(pack(order))
