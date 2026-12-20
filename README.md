@@ -1,17 +1,16 @@
-# 崛起风格斩斧 / Rise-Style Switch Axe · v1.1.7-Recomp
+# 崛起风格斩斧 / Rise-Style Switch Axe · v1.1.8-Recomp
 
 MHGU Recomp · [中文](#中文) · [English](#english)
 
 ## 中文
 
-[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.7-Recomp/Rise-Style-Switch-Axe-v1.1.7-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.7-Recomp/Rise-Style-Switch-Axe-v1.1.7-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.7-Recomp)
+[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.8-Recomp/Rise-Style-Switch-Axe-v1.1.8-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.8-Recomp/Rise-Style-Switch-Axe-v1.1.8-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.8-Recomp)
 
-### v1.1.7 更新
+### v1.1.8 更新
 
-- 修复零距离属性解放附着时被无伤害咆哮打断的问题。近身吼叫仍会造成伤害，气绝和麻痹仍可中断零解。
-- 在替换技界面按 X，进入「斩斧设置 → 冲刺与武器键」。默认使用原生模式。分离模式下 R 冲刺或收刀，ZR 拔剑、变形或释放反击。按角色保存，两书共用。
-- 修复倒地和硬直期间翔虫回复、斩击充能与强化计时停顿，以及翻滚、侧跳和后撤接行走时的突然转向。
-- 红蓝书、翔虫槽和按键提示与崛起太刀、盾斧对齐。移除动态隐藏选项和强化状态光效，保留强化机制、量表与招式特效。
+修复原生模式下持武时按 ZR 误触变形的问题，包括斧纵斩和翻滚后的派生。默认用 R 变形，互换肩键后用 ZR。收刀时仍可用 ZL+ZR 定向疾翔。
+
+在替换技界面按 X，打开「斩斧设置 → 冲刺与武器键」。分离模式仍用 R 冲刺或收刀，ZR 拔剑、变形或释放反击。
 
 ### MOD 功能
 
@@ -32,18 +31,17 @@ MHGU Recomp · [中文](#中文) · [English](#english)
 
 更新前备份旧版，保留角色设置。不要同时加载其他替换斩斧动作或装备箱同一菜单资源的 MOD。停用时先切回公会风格，关闭游戏后移出 `mods/RiseSwitchAxe`。
 
-Windows Recomp 0.22.2、Forge 2.0.0 单人训练，使用裁剪版和脚本输入。正式插件在轰龙尾部遭遇咆哮后完成零解终爆。近身普通吼和蓄力吼使用预充高出力的诊断版测试。完整版、安卓、联机和实体手柄未单独实测。
+Windows Recomp 0.22.2、Forge 2.0.0 单人训练，裁剪版脚本输入。两种肩键布局均测试了空中变形、疾翔后拔剑和反击架势释放，另抽测连招与虫技。完整版、实体手柄、安卓及联机未单独测试。
 
 ## English
 
-[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.7-Recomp/Rise-Style-Switch-Axe-v1.1.7-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.7-Recomp/Rise-Style-Switch-Axe-v1.1.7-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.7-Recomp)
+[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.8-Recomp/Rise-Style-Switch-Axe-v1.1.8-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.8-Recomp/Rise-Style-Switch-Axe-v1.1.8-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.8-Recomp)
 
-### Changes in v1.1.7
+### Changes in v1.1.8
 
-- Fixed non-damaging roars interrupting Zero Sum Discharge while attached. Close-range roars still deal damage. Stun and paralysis can still interrupt the discharge.
-- Press X on the Switch Skills screen and choose **SA Settings → Dash / Weapon**. Native is the default. In Split mode, R dashes or sheathes and ZR draws the sword, morphs or releases the counter. Both scrolls share the setting per character.
-- Fixed Wirebug recovery, Switch Charger and buff timers stalling during knockdowns and hit reactions. Smoothed turns from rolls, sidesteps and backsteps into walking.
-- Aligned scrolls, Wirebugs and button prompts with Rise Long Sword and Charge Blade. Removed automatic hint hiding and buff glows. Buff effects on gameplay, gauges and attack visuals remain.
+Fixed unintended morphs when pressing ZR with the weapon drawn in Native mode, including follow-ups after an axe overhead slash or a roll. R morphs by default. With the in-game shoulder swap enabled, ZR morphs instead. ZL+ZR still performs an aimed Wiredash while sheathed.
+
+Press X on the Switch Skills screen and open SA Settings → Dash / Weapon. In Split mode, R still dashes or sheathes and ZR draws the sword, morphs or releases the counter.
 
 ### Features
 
@@ -64,6 +62,6 @@ Windows Recomp 0.22.2、Forge 2.0.0 单人训练，使用裁剪版和脚本输�
 
 Back up the previous version and keep your character settings. Avoid other mods replacing the same Switch Axe motions or Item Box menu assets. To uninstall, select Guild Style, close the game and move `mods/RiseSwitchAxe` out of the mods folder.
 
-Tested in single-player training on Windows Recomp 0.22.2 with Forge 2.0.0, ARC-Trimmed and scripted inputs. The release plugin completed Zero Sum Discharge through a roar on Tigrex’s tail. Close-range and charged roars were tested with a precharged diagnostic build. Full, Android, multiplayer and physical controllers were not separately tested.
+Tested with scripted inputs in single-player training on Windows Recomp 0.22.2 with Forge 2.0.0 and ARC-Trimmed. Both shoulder layouts were tested for aerial morphs, sword draws after Wiredash and counter stance release. Selected combos and Silkbind attacks were also tested. Full, physical controllers, Android and multiplayer were not separately tested.
 
 [构建说明 / Build instructions](BUILD.md) · [许可范围 / License scope](NOTICE.md) · [MulanPSL-2.0](LICENSE)

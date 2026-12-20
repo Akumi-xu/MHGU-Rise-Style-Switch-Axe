@@ -2,10 +2,11 @@
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import argparse
+import sys
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
-VERSION='v1.1.7-Recomp'
+VERSION='v1.1.8-Recomp'
 OUTPUT=ROOT/'02_build/成品MOD/崛起风格斩斧'/VERSION
 LANGUAGES=('chS','chT','eng','fre','ger','ita','spa')
 FILES=('plugins/rise_switch_axe.nro','arc/forge/rise_base_wire.arc','arc/forge/rise_sa_audio.arc','arc/player/quest/w08.arc',
@@ -18,30 +19,36 @@ def package(run):
         raise ValueError(run)
     outputs={kind:OUTPUT/f'Rise-Style-Switch-Axe-{VERSION}-{kind}.zip'
              for kind in ('ARC-Trimmed','Full')}
-    for out in outputs.values():
-        if out.exists():raise FileExistsError(out)
     if (run/'sa_target.txt').read_text(encoding='ascii')!='play':
         raise ValueError('Rebuild without --probe before packaging')
-    for kind,out in outputs.items():
-        write_variant(run,kind,out)
+    sys.path.insert(0,str(ROOT/'06_tools'))
+    from modpack import staged_zips
+    # Check both sets before compressing either. Resolve shared entries once.
+    shared={}
+    plans=[variant_inputs(run,kind,shared) for kind in outputs]
+    with staged_zips(outputs.values()) as streams:
+        for inputs,stream in zip(plans,streams):
+            with ZipFile(stream,'w',compression=ZIP_DEFLATED,compresslevel=9) as archive:
+                for name,src in inputs.items():archive.write(src,name)
+    for out in outputs.values():
+        print('Created',out)
 
-def write_variant(run,kind,out):
+def variant_inputs(run,kind,shared):
     inputs={'说明.txt':HERE.parent/'rise_switch_axe/说明.txt'}
     for filename in FILES:
         path='romfs/nativeNX/'+filename
         # Private Forge banks and the plugin are common to both editions.
-        shared=filename.startswith(('plugins/','arc/forge/'))
-        folder=run/('RiseSwitchAxe' if shared or kind=='ARC-Trimmed' else 'original-edits')
+        if path in shared:
+            inputs[path]=shared[path]
+            continue
+        common=filename.startswith(('plugins/','arc/forge/'))
+        folder=run/('RiseSwitchAxe' if common or kind=='ARC-Trimmed' else 'original-edits')
         item=folder/path
         if not item.resolve().is_relative_to(folder) or not item.is_file():
             raise ValueError(item)
         inputs[path]=item
-    OUTPUT.mkdir(parents=True,exist_ok=True)
-    staged=run/out.name
-    with ZipFile(staged,'x',compression=ZIP_DEFLATED,compresslevel=9) as archive:
-        for name,src in inputs.items():archive.write(src,name)
-    staged.rename(out)
-    print('Created',out)
+        if common:shared[path]=item
+    return inputs
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()

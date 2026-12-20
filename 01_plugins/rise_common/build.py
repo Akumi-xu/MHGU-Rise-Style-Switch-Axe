@@ -43,7 +43,7 @@ def make_travel(weapon, dest):
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_bytes(data)
     table=bm.gu_lmt.anims(bank)
-    print(key,'travel',len(slots),'capacity',len(table),'slots',sorted(slots))
+    print(key,'travel',len(slots),'capacity',len(table),'details: slots.h')
     with (dest.parents[1]/'slots.h').open('w') as out:
         # Frame lengths are a compatibility check for the matching active LMT.
         out.write('static const RiseClip clips[]={\n')
@@ -53,16 +53,37 @@ def make_travel(weapon, dest):
         out.write('};\n')
     return arc
 
-def compare_members(expected,restored):
-    def table(path):
-        with path.open('rb') as f:
-            header=f.read(12)
-            count=struct.unpack_from('<H',header,6)[0]
-            # Original order and all flags, including the raw member size.
-            return [struct.unpack('<64sI4xI4x',f.read(80)) for i in range(count)]
-    rows=table(expected)
-    if rows!=table(restored):raise ValueError('Restored ARC member table differs')
-    print('Restored ARC metadata matches:',len(rows))
+def member_table(path, selected=()):
+    """Read the member table once, seeking only to the payloads under test."""
+    with path.open('rb') as f:
+        header=f.read(12)
+        magic,_,count=struct.unpack_from('<4sHH',header)
+        if magic!=b'ARC\0':
+            raise ValueError(('Invalid ARC',path))
+        rows=[]
+        spans={}
+        for _ in range(count):
+            name,kind,size,flags,offset=struct.unpack('<64s4I',f.read(80))
+            rows.append((name,kind,flags))
+            key=name.rstrip(b'\0').replace(b'\\',b'/')
+            if key in selected:
+                if key in spans:raise ValueError(('Duplicate member',key,path))
+                spans[key]=(offset,size)
+        payloads={}
+        for key in selected:
+            if key not in spans:raise ValueError(('Missing member',key,path))
+            offset,size=spans[key]
+            f.seek(offset)
+            payloads[key]=zlib.decompress(f.read(size))
+        return rows,payloads
+
+def compare_members(expected,restored,selected=()):
+    rows,original=member_table(expected,selected)
+    other,merged=member_table(restored,selected)
+    if rows!=other:raise ValueError(('Restored ARC member table differs',restored))
+    for key in selected:
+        if original[key]!=merged[key]:raise ValueError(('Restored player member differs',key))
+    return len(rows)
 
 def assets(run):
     from build_scroll_hud import write_scroll_hud
@@ -80,27 +101,18 @@ def assets(run):
     for op,inp,out,flags in [('trim',src.parent,run/'RiseSwitchAxe',['--flat']),('merge',run/'RiseSwitchAxe',run/'restored',[])]:
         sp.run([sys.executable,'-B',tool,op,bm.GU_ROMFS,inp,'--out',out,*flags],check=True)
     from build_charge_hud import LANGUAGES
+    counts=[]
     for lang in LANGUAGES:
         menu=Path('nativeNX')/lang/'arc/village'/f'common_{lang}.arc'
-        compare_members(src/menu,run/'restored/romfs'/menu)
+        counts.append(compare_members(src/menu,run/'restored/romfs'/menu))
     for item in equipment:
-        compare_members(src/item,run/'restored/romfs'/item)
+        counts.append(compare_members(src/item,run/'restored/romfs'/item))
         mechanics.check_merge(item,src,run/'restored/romfs')
-    check_player(src,run/'restored/romfs',arc)
+    counts.append(check_player(src,run/'restored/romfs',arc))
+    print(f'Restored {len(counts)} ARC tables ({sum(counts)} members), weapon motions and player motion/hit data OK')
 
 def check_player(src,restored,arc):
-    compare_members(src/arc,restored/arc)
-    # arcBarber can reorder compressed blocks. Validate the actual edited member.
-    def member(path,name):
-        buf=path.read_bytes()
-        i,=[12+80*k for k in range(struct.unpack_from('<H',buf,6)[0])
-            if buf[12+80*k:76+80*k].rstrip(b'\0').replace(b'\\',b'/')==name]
-        n,_,at=struct.unpack_from('<III',buf,i+68)
-        return zlib.decompress(buf[at:at+n])
-    for name in (b'player/mot/w08/w08',b'player/hit/pl_we08_hitsize'):
-        if member(src/arc,name)!=member(restored/arc,name):
-            raise ValueError(('Restored player member differs',name))
-        print('Restored',name.decode())
+    return compare_members(src/arc,restored/arc,(b'player/mot/w08/w08',b'player/hit/pl_we08_hitsize'))
 
 def compile_plugin(run, target, source, name, exports, extra=()):
     cc=os.environ.get('ARM_CC') or shutil.which('arm-none-eabi-gcc')
@@ -115,9 +127,9 @@ def compile_plugin(run, target, source, name, exports, extra=()):
         '-Wl,--version-script='+str(ld),'-Wl,--build-id=none','-Wl,-z,noexecstack','-Wl,-init,init,-fini,fini',
         *extra,'-o',elf],check=True)
     dest=run/target/'romfs/nativeNX/plugins'/(name+'.nro')
-    dest.parent.mkdir(exist_ok=True,parents=True)
-    dest.write_bytes(convert(elf.read_bytes()))
-    sp.run([sys.executable,'-B',ROOT/'06_tools/check_relocations.py',dest],check=True)
+    sys.path.insert(0,str(ROOT/'06_tools'))
+    from check_relocations import write_checked_nro
+    write_checked_nro(convert(elf.read_bytes()),dest)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
@@ -151,8 +163,12 @@ if __name__=='__main__':
         # Both translation units share one private registry and one lifecycle.
         # Recomp 0.22.2 rejects VTBL.8 emitted for packed ground command
         # fields. Keep scalar VFP arithmetic on the adapter only.
+        # Never pack a failed or interrupted probe build under an earlier play marker.
+        marker=run/'sa_target.txt'
+        if marker.is_symlink():raise ValueError(marker)
+        marker.write_text('building',encoding='ascii')
         compile_plugin(run,'RiseSwitchAxe',HERE/'runtime.c','rise_switch_axe',
                        'forge_onImGuiRender; forge_onImGuiFreeRender;',('-mfpu=vfpv3-d16',)+(('-DSA_PROBE',) if args.probe else ()))
-        (run/'sa_target.txt').write_text('probe' if args.probe else 'play',encoding='ascii')
+        marker.write_text('probe' if args.probe else 'play',encoding='ascii')
 
 

@@ -63,6 +63,6 @@ static const char *sa_art_help(unsigned page,unsigned key,unsigned choice){
     const RiseArt *art=sa_picker_art(page,key,choice);
     if(!art||!art->cost||art->cost>3)return RISE_TEXT("未配置","Unassigned");
     unsigned row=(key?3u:0u)+choice;
-    if(row==4&&(settings(8)&SPLIT))row++;
+    if(row==4&&(weapon_pad(settings(8))==PAD_ZR))row++;
     return help[row][art->cost-1][english()];
 }

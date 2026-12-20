@@ -78,7 +78,16 @@ static bool weapon_commands_suppressed(Word actor){
     (void)actor;
     return art_modifier_held()||forge_graphics_isMenuOpen();
 }
-static bool sheathed_axe_pressed(unsigned pressed){return (pressed&((ctx.options&SPLIT)?PAD_ZR:(PAD_ZR|PAD_R)))!=0;}
+/* The native shoulder swap changes which physical button is shared.
+ * Split always binds the weapon to physical ZR. */
+static bool native_swapped(void){
+    Word options=FIELD(Word,base,0x1897f78);
+    return options&&FIELD(uint8_t,options,0x446e);
+}
+static Word weapon_pad(unsigned flags){
+    return (flags&SPLIT)||native_swapped()?PAD_ZR:PAD_R;
+}
+static bool sheathed_axe_pressed(unsigned pressed){return (pressed&weapon_pad(ctx.options))!=0;}
 static bool start_air_follow(Word actor,unsigned action,bool unused){
     (void)unused;
     ctx.available=free_count();

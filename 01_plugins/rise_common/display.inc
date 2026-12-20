@@ -15,7 +15,7 @@ static void update_hud(Word actor,float step,unsigned flags,bool menu){
     unsigned guide=drawn?sa_air_guide(a,mod,english(),free_count(),&air):SA_GUIDE_BASE;
     if(guide==SA_GUIDE_COMMANDS){
         for(unsigned i=0;i<3;i++){
-            base_commands[i]=(flags&SPLIT)&&air.keys[i]&&air.keys[i][0]=='R'&&!air.keys[i][1]?"ZR":air.keys[i];
+            base_commands[i]=(weapon_pad(flags)==PAD_ZR)&&air.keys[i]&&air.keys[i][0]=='R'&&!air.keys[i][1]?"ZR":air.keys[i];
             guide_names[i]=air.names[i];
             guide_ready[i]=air.ready[i];
             if(air.keys[i])scroll_hud_view.guide=GUIDE_WEAPON;
@@ -25,7 +25,7 @@ static void update_hud(Word actor,float step,unsigned flags,bool menu){
     if(!mod){
         base_commands[0]=RISE_TEXT("移动中 X","Move + X");
         base_commands[1]=RISE_TEXT("X+A 后 X","X+A, then X");
-        base_commands[2]=(flags&SPLIT)?RISE_TEXT("挥舞中 ZR","Swing: ZR"):RISE_TEXT("挥舞中 R","Swing: R");
+        base_commands[2]=weapon_pad(flags)==PAD_ZR?RISE_TEXT("挥舞中 ZR","Swing: ZR"):RISE_TEXT("挥舞中 R","Swing: R");
         for(unsigned i=0;i<SA_SWITCH_COUNT;i++){
             const RiseSkillPair *pair=sa_switch_pair(active,i);
             if(!pair)return;

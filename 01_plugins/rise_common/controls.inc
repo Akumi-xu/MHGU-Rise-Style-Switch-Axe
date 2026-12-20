@@ -13,36 +13,44 @@ static Word axe_input(Word actor, Word b, Word c, Word d)
     if(actor==ctx.actor&&active)sampled_actor=actor;
     Word pad = FIELD(Word, base, PAD_SINGLETON);
     Word physical = gameplay_pad();
-    if (!pad || !physical || !(ctx.options&SPLIT) || !combat_active(actor) || scroll_menu_open() || forge_graphics_isMenuOpen()) {
+    if (!pad || !physical || !combat_active(actor) || scroll_menu_open() || forge_graphics_isMenuOpen()) {
         if (input_actor == actor) input_actor = 0;
         return native_axe_input(actor, b, c, d);
     }
 
     struct HunterJoy *joy = (struct HunterJoy *)(uintptr_t)(pad + HUNTER_JOY);
     const struct HunterJoy raw = *joy;
-    if (input_actor != actor) {
+    bool split=(ctx.options&SPLIT)!=0;
+    bool drawn=FIELD(uint8_t,actor,DRAWN)&1;
+    /* Preserve native sprint and draw chords while the weapon is stowed. */
+    if(!split&&!drawn){
+        input_actor=0;
+        return native_axe_input(actor,b,c,d);
+    }
+    static bool last_split;
+    if (input_actor != actor || split!=last_split) {
+        last_split=split;
         input_actor = actor;
         last_mapped = 0;
         dash_sheathe = false;
     }
     Word buttons=FIELD(Word,physical,PAD_HELD), presses=FIELD(Word,physical,PAD_PRESSED);
-    Word options=FIELD(Word,base,0x1897f78);
-    Word dash=options&&FIELD(uint8_t,options,0x446e)?HUNTER_ZR:HUNTER_R;
+    Word dash=native_swapped()?HUNTER_ZR:HUNTER_R;
+    Word weapon=weapon_pad(ctx.options);
     Word shoulders=HUNTER_R|HUNTER_ZR|HUNTER_WEAPON_R;
-    bool drawn=FIELD(uint8_t,actor,DRAWN)&1;
     bool busy=(raw.held&JOY_L)||(buttons&(PAD_L|PAD_ZL));
     unsigned n=FIELD(uint16_t,actor,ACTION_NO);
     bool sheathing=FIELD(uint16_t,actor,ACTION_GROUP)==1&&(n==2||n==3||n==161);
-    if (!drawn||busy||sheathing||!(buttons&PAD_R)||(buttons&PAD_ZR)) dash_sheathe=false;
+    if (!split||!drawn||busy||sheathing||!(buttons&PAD_R)||(buttons&PAD_ZR)) dash_sheathe=false;
     else if(presses&PAD_R) dash_sheathe=true;
     Word mapped=raw.held&~shoulders, edge=raw.pressed&~shoulders;
     if(!drawn&&(buttons&PAD_R)){
         mapped|=dash;
         if(presses&PAD_R)edge|=dash;
     }
-    if(drawn&&!busy&&(buttons&PAD_ZR)){
+    if(drawn&&!busy&&(buttons&weapon)){
         mapped|=dash|HUNTER_WEAPON_R;
-        if(presses&PAD_ZR)edge|=dash|HUNTER_WEAPON_R;
+        if(presses&weapon)edge|=dash|HUNTER_WEAPON_R;
     }
     if(dash_sheathe&&!(buttons&(PAD_X|PAD_A|PAD_B))){
         mapped|=BUTTON_Y;
@@ -57,7 +65,7 @@ static Word axe_input(Word actor, Word b, Word c, Word d)
     joy->released=(raw.released&~managed)|(prior&~mapped&managed);
     Word result=native_axe_input(actor,b,c,d);
     *joy=raw;
-    if(!drawn&&!busy&&(presses&PAD_ZR)&&scroll_idle(actor)&&!FIELD(uint8_t,actor,PHYSICS_MODE))
+    if(split&&!drawn&&!busy&&(presses&PAD_ZR)&&scroll_idle(actor)&&!FIELD(uint8_t,actor,PHYSICS_MODE))
         request_action(actor,16,sa_ground_draw_action(actor));
     return result;
 }
@@ -65,7 +73,8 @@ static Word axe_input(Word actor, Word b, Word c, Word d)
 /* Custom attacks consume physical edges outside the native reader. */
 static Word combat_keys(Word a,Word pad,unsigned offset){
     Word keys=FIELD(Word,pad,offset);
-    if(!(ctx.options&SPLIT)||!(keys&PAD_R))return keys;
+    if(!(ctx.options&SPLIT))return keys&(~(PAD_R|PAD_ZR)|weapon_pad(ctx.options));
+    if(!(keys&PAD_R))return keys;
     Word held=FIELD(Word,pad,PAD_HELD);
     if((FIELD(uint8_t,a,DRAWN)&1)&&!(held&(PAD_L|PAD_ZL|PAD_ZR|PAD_X|PAD_A|PAD_B))&&
        (offset==PAD_PRESSED||dash_sheathe))keys|=PAD_Y;

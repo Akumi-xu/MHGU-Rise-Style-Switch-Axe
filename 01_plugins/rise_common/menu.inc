@@ -207,7 +207,7 @@ static const char *book_text(unsigned option,unsigned choice,bool short_text){
 }
 static const char *book_help(unsigned option,unsigned choice){
     const RiseSkillPair *pair=sa_switch_pair(menu_weapon,option);
-    if(pair&&option==SA_SWING&&(settings(8)&SPLIT))
+    if(pair&&option==SA_SWING&&(weapon_pad(settings(8))==PAD_ZR))
         return choice?RISE_TEXT("挥舞中按 ZR 变为剑形态。再按 ZR 变回斧形态。","Press ZR during Wild Swing to morph to Sword. Press ZR again to return to Axe."):
             RISE_TEXT("挥舞中按 ZR 发动横扫斩。再按 ZR 变为剑形态。","Press ZR during Wild Swing to sweep. Press ZR again to morph to Sword.");
     if(pair)return pair->help[choice][english()];

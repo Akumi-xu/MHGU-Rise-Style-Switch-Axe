@@ -148,6 +148,55 @@ def check_nro(nro):
     return check(image, segments, dynamic)
 
 
+def write_checked_nro(data, destination, *, mirror=None):
+    """Validate once. Publish the loadable file last and restore its build copy on failure."""
+    import os
+    from pathlib import Path
+    import tempfile
+
+    if not __debug__:
+        raise RuntimeError("NRO validation requires assertions")
+    result = check_nro(data)
+    destination = Path(destination)
+
+    def install(path, payload):
+        if path.resolve() != path.absolute():
+            raise ValueError(f"Redirected plugin path: {path}")
+        with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".nro-", delete=False) as f:
+            temp = Path(f.name)
+            try:
+                f.write(payload)
+                f.close()
+                identity = temp.stat()
+                os.replace(temp, path)
+                return identity
+            except BaseException:
+                f.close()
+                temp.unlink(missing_ok=True)
+                raise
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    if mirror is not None:
+        if mirror.resolve() != mirror.absolute() or mirror == destination:
+            raise ValueError(f"Invalid build copy: {mirror}")
+        previous = mirror.read_bytes() if mirror.exists() else None
+        installed = install(mirror, data)
+    try:
+        install(destination, data)
+    except BaseException:
+        if mirror is not None:
+            now = mirror.lstat()
+            if (not os.path.samestat(installed, now) or installed.st_mtime_ns != now.st_mtime_ns
+                    or installed.st_size != now.st_size):
+                raise RuntimeError(f"Cannot roll back modified build copy: {mirror}")
+            if previous is None:
+                mirror.unlink()
+            else:
+                install(mirror, previous)
+        raise
+    print(f"NRO {destination.name}: {len(data)} bytes, {result['total_writes']} relocations OK")
+
+
 def describe(path):
     data = open(path, 'rb').read()
     if data[:4] == b'\x7fELF':
