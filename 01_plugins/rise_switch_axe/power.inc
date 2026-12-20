@@ -256,6 +256,9 @@ static void tick_power(Word a,float step){
             forge_log(1,"[rise-sa] regenerate gauge=%u",U(a,0x332c));
         }
     }
+    sa_hud=(struct SaHud){1,U(a,0x332c),power_state.charge,power_state.limit,power_state.high,combat.assist,combat.free_sword};
+}
+static void tick_contacts(Word a,float step){
     resolve_hits(a);
     for(unsigned i=0;i<8;i++){
         struct SaPending *p=power_state.queue+i;

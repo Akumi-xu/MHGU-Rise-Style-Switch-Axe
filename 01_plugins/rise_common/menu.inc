@@ -110,9 +110,9 @@ static void book_art_panel(Word menu, bool hide)
  * other Rise weapons. A picker previews a choice without changing saves. */
 enum {
     BOOK_ZLX=SA_SWITCH_COUNT, BOOK_ZLA, BOOK_SETTINGS,
-    BOOK_HINTS=BOOK_ROW_COUNT, BOOK_ICON, BOOK_HIDE, BOOK_SKILLS, BOOK_END
+    BOOK_SPLIT=BOOK_ROW_COUNT, BOOK_HINTS, BOOK_ICON, BOOK_SKILLS, BOOK_END
 };
-_Static_assert(BOOK_SETTINGS+1==BOOK_ROW_COUNT && BOOK_END-BOOK_HINTS<=BOOK_ROW_COUNT,
+_Static_assert(BOOK_SETTINGS+1==BOOK_ROW_COUNT && BOOK_END-BOOK_SPLIT<=BOOK_ROW_COUNT,
                "Native style list has six nodes");
 static unsigned pick_row;
 static bool book_art_row(unsigned option){
@@ -122,23 +122,24 @@ static unsigned book_count(enum BookMenuView view){
     if(view==BOOK_SKILL_LIST)return SA_TALENTS;
     if(view==BOOK_PICKER&&pick_row>=BOOK_END)return pick_row==BOOK_END+SA_PHIAL_BOOST?2:4;
     if(view==BOOK_PICKER)return book_art_row(pick_row)?sa_art_count(pick_row-BOOK_ZLX):2;
-    return view==BOOK_SETUP?BOOK_END-BOOK_HINTS:BOOK_ROW_COUNT;
+    return view==BOOK_SETUP?BOOK_END-BOOK_SPLIT:BOOK_ROW_COUNT;
 }
 static unsigned book_option(enum BookMenuView view,unsigned row){
     if(view==BOOK_SKILL_LIST)return BOOK_END+row;
-    return view==BOOK_PICKER?pick_row:view==BOOK_SETUP?BOOK_HINTS+row:row;
+    return view==BOOK_PICKER?pick_row:view==BOOK_SETUP?BOOK_SPLIT+row:row;
 }
 static bool book_editable(unsigned option){
     if(option>=BOOK_END)return option<BOOK_END+SA_TALENTS;
     return sa_switch_pair(menu_weapon,option)||book_art_row(option)||
-           (option>=BOOK_HINTS&&option<=BOOK_HIDE);
+           (option>=BOOK_SPLIT&&option<=BOOK_ICON);
 }
 static unsigned book_choice(unsigned option){
     unsigned flags=settings(menu_weapon->kind);
     if(option>=BOOK_END)return sa_level(flags,option-BOOK_END);
     if(sa_switch_pair(menu_weapon,option))return sa_switch_value(flags,edit_book,option);
     if(book_art_row(option))return sa_art_choice(flags,edit_book,option-BOOK_ZLX);
-    if(option>=BOOK_HINTS&&option<=BOOK_HIDE)return (flags>>(option-BOOK_HINTS+1))&1u;
+    if(option==BOOK_SPLIT)return !!(flags&SPLIT);
+    if(option>=BOOK_HINTS&&option<=BOOK_ICON)return (flags>>(option-BOOK_HINTS+1))&1u;
     return 0;
 }
 static bool book_skill_full(unsigned option){
@@ -156,6 +157,7 @@ static bool book_set(unsigned option,unsigned choice){
     if(book_choice(option)==choice)return true;
     unsigned flags=settings(menu_weapon->kind);
     if(book_art_row(option))flags=sa_with_art(flags,edit_book,option-BOOK_ZLX,choice);
+    else if(option==BOOK_SPLIT)flags^=SPLIT;
     else{
         unsigned bit=option<SA_SWITCH_COUNT ? sa_switch_bit(edit_book,option) : option-BOOK_HINTS+1;
         flags^=1u<<bit;
@@ -172,7 +174,7 @@ static const char *book_label(unsigned option){
         [BOOK_SETTINGS]={"斩斧设置","SA Settings"},
         [BOOK_HINTS]={"显示按键提示","Button Hints"},
         [BOOK_ICON]={"显示疾替之书","Scroll Icon"},
-        [BOOK_HIDE]={"动态持武提示","Auto-hide Hints"},
+        [BOOK_SPLIT]={"冲刺与武器键","Dash / Weapon"},
         [BOOK_SKILLS]={"斩斧技能","Switch Axe Skills"}
     };
     if(option>=BOOK_END)return talent_name(option-BOOK_END);
@@ -190,7 +192,8 @@ static const char *book_text(unsigned option,unsigned choice,bool short_text){
         if(short_text&&english())return summary[option][choice];
         return pair->choice[choice][english()];
     }
-    if(option>=BOOK_HINTS&&option<=BOOK_HIDE)
+    if(option==BOOK_SPLIT)return choice?RISE_TEXT("分离模式","Split"):RISE_TEXT("原生模式","Native");
+    if(option>=BOOK_HINTS&&option<=BOOK_ICON)
         return choice?RISE_TEXT("开启","On"):RISE_TEXT("关闭","Off");
     if(book_art_row(option)){
         if(short_text&&english()){
@@ -204,18 +207,22 @@ static const char *book_text(unsigned option,unsigned choice,bool short_text){
 }
 static const char *book_help(unsigned option,unsigned choice){
     const RiseSkillPair *pair=sa_switch_pair(menu_weapon,option);
+    if(pair&&option==SA_SWING&&(settings(8)&SPLIT))
+        return choice?RISE_TEXT("挥舞中按 ZR 变为剑形态。再按 ZR 变回斧形态。","Press ZR during Wild Swing to morph to Sword. Press ZR again to return to Axe."):
+            RISE_TEXT("挥舞中按 ZR 发动横扫斩。再按 ZR 变为剑形态。","Press ZR during Wild Swing to sweep. Press ZR again to morph to Sword.");
     if(pair)return pair->help[choice][english()];
     if(book_art_row(option))return sa_art_help(edit_book,option-BOOK_ZLX,choice);
     if(option>=BOOK_END)return talent_help(option-BOOK_END,choice);
     switch(option){
-        case BOOK_SETTINGS:return RISE_TEXT("设置两书共用的按键提示、\n书页显示和斩斧技能。",
-            "Set hints, scroll display and skills.");
+        case BOOK_SETTINGS:return RISE_TEXT("设置两书共用的按键提示、\n操作模式、书页显示和斩斧技能。",
+            "Set controls, hints, scroll icon and skills.");
         case BOOK_HINTS:return RISE_TEXT("两书共用。持武时显示替换技。\n按住 ZL 显示虫技或疾翔与迅速切换。",
             "Both scrolls. Show Switch Skills. Hold ZL\nfor Silkbinds, Wiredash and Scroll Swap.");
         case BOOK_ICON:return RISE_TEXT("两书共用。显示当前书页。\n隐藏后仍能迅速切换。",
             "Both scrolls. Show the active scroll.\nHidden scrolls can still be swapped.");
-        case BOOK_HIDE:return RISE_TEXT("两书共用。松开 ZL 15 秒后，\n隐藏已配置的持武提示。",
-            "Both scrolls. Hide drawn skill hints\n15 seconds after releasing ZL.");
+        case BOOK_SPLIT:return choice?RISE_TEXT("R 冲刺或收刀，ZR 拔剑、变形或反击。\n红蓝书共用。",
+            "R to dash or sheathe. ZR to draw Sword,\nmorph or counter. Both scrolls."):
+            RISE_TEXT("沿用原生冲刺与武器操作。红蓝书共用。","Use native controls on both scrolls.");
         default:return SA_FIXED;
     }
 }
@@ -293,7 +300,7 @@ static void show_book_menu(Word box,enum BookMenuView view,unsigned row){
 }
 static void return_from_picker(Word box){
     if(pick_row>=BOOK_END)show_book_menu(box,BOOK_SKILL_LIST,pick_row-BOOK_END);
-    else if(pick_row>=BOOK_HINTS)show_book_menu(box,BOOK_SETUP,pick_row-BOOK_HINTS);
+    else if(pick_row>=BOOK_SPLIT)show_book_menu(box,BOOK_SETUP,pick_row-BOOK_SPLIT);
     else show_book_menu(box,BOOK_PAGE,pick_row);
 }
 
@@ -326,7 +333,7 @@ static void update_book_menu(Word box,Word pressed){
     unsigned row=FIELD(uint8_t,box,25);
     if(pressed&PAD_B){
         if(book_view==BOOK_PICKER)return_from_picker(box);
-        else if(book_view==BOOK_SKILL_LIST)show_book_menu(box,BOOK_SETUP,BOOK_SKILLS-BOOK_HINTS);
+        else if(book_view==BOOK_SKILL_LIST)show_book_menu(box,BOOK_SETUP,BOOK_SKILLS-BOOK_SPLIT);
         else if(book_view==BOOK_SETUP)show_book_menu(box,BOOK_PAGE,BOOK_SETTINGS);
         else close_book_menu(box);
         call(0x54f260,0,2,0,0);

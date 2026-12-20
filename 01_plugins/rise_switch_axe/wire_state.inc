@@ -108,6 +108,13 @@ static Word sa_damage(Word a,Word b,Word c,Word d){
     /* Stick protection belongs to the attached state. The independent
      * DamageReduce timers do not grant or delimit hit resistance. */
     bool bound=attached_node(id);
+    /* GU queues the non-damaging roar reaction independently of the
+     * knockback gate. Do not suppress damaging hitboxes or status packets. */
+    if((bound||recoil)&&type==43&&!H(a,0x321c)){
+        BYTE(a,0x31e0)=0;
+        forge_log(1,"[rise-sa] discharge roar node=%u f=%u type=%u",id,(unsigned)f,type);
+        return damage_orig(a,b,c,d);
+    }
     bool stick=(id==4132&&f<SA_STICK_START_GUARD)||(id==4133&&f<SA_STICK_LOOP_GUARD);
     if(!gambit&&!armed&&!success&&!recoil&&!bound&&!compress&&!light&&!sweep)return damage_orig(a,b,c,d);
     Word old=armor_actor,prev=debit_actor,old_light=light_actor;

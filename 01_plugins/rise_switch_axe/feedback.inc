@@ -26,7 +26,7 @@ static Word audio_bank(void){
 }
 #include "sa_mounts.h"
 /* Independent owners: cancelling a thrust must not dim the next swap. */
-enum { AMP_ARC=1, EDGE_LIGHT, FINISH_ARC, FINISH_LIGHT, STANCE_LIGHT, TARGET_LIGHT,
+enum { FINISH_ARC=3, FINISH_LIGHT, STANCE_LIGHT, TARGET_LIGHT,
        BOOK_LIGHT=8, RETURN_LIGHT, LATCH_CORE, LATCH_SPARK, LATCH_ARC };
 struct Light {
     struct SilkObject obj;
@@ -37,8 +37,6 @@ static struct {
     Word actor,area,manager;
     unsigned mid,index,last_strike;
     float riposte_phase;
-    float glow_wait;
-    unsigned glow_phase;
     bool gu_start;
     float blade_tail[2],book_age,cast_frame;
     unsigned cast_slot,cast_notes,variant;
@@ -345,11 +343,6 @@ static bool sa_weapon_in_hand(Word a){
     return (FIELD(uint8_t,a,0x2749)&1)&&model&&FIELD(Word,model,0x30)==a&&
            FIELD(Word,model,0x13cc)!=1;
 }
-/* The idle GU axe has no active attack. Carry the buff timer, not the
- * sword's hot core or its recurring electrical arc, through that handoff. */
-static bool edge_visible(Word a){
-    return av.mid || FIELD(Word,a,0x3328)==1;
-}
 /* Only the private GU arc slices and lamp sprites use this placement.
  * Match their live child, never the stock sword's identically shaped EFL. */
 static bool sa_place_light(Word g,Word e,Word resource){
@@ -357,9 +350,8 @@ static bool sa_place_light(Word g,Word e,Word resource){
     for(unsigned i=0;i<ARRAY_SIZE(av.lamps);i++){
         struct Light *l=av.lamps+i;
         if(!l->kind||l->obj.resource!=resource||silk_child(&l->obj)!=e)continue;
-        if(((l->token>=AMP_ARC&&l->token<=STANCE_LIGHT)||l->token>=LATCH_CORE)&&
+        if(((l->token>=FINISH_ARC&&l->token<=STANCE_LIGHT)||l->token>=LATCH_CORE)&&
            !sa_weapon_in_hand(av.actor))return false;
-        if((l->token==EDGE_LIGHT||l->token==AMP_ARC)&&!edge_visible(av.actor))return false;
         /* The equipment query sees the previous palette. Re-sample
          * at native submission, after GU updated the local joints. */
         if(l->token==RETURN_LIGHT){
@@ -484,8 +476,6 @@ static void charge_key(unsigned mid,float f){
     default:return;
     }
     if(av.f>=frame||f<frame||f>=frame+16.f)return;
-    close_token(AMP_ARC);
-    av.glow_wait=32.f;
     if(mid==145){
         float at[3];
         if(sa_latch_light(av.actor,at)){
@@ -665,7 +655,6 @@ static void feedback_frame(Word a,float step){
     if(impulse.life&&(impulse.age+=step)>=impulse.life)impulse.life=0;
     if(av.manager!=FIELD(Word,base,0x18509e8)||av.manager!=FIELD(Word,base,0x188a0d4)){
         impulse.life=0;
-        av.glow_wait=0.f;
         release_field(false);
         av.aiki_left=av.aiki_pose=0;
         av.veil_pending=false;av.veil_next=48;
@@ -683,12 +672,8 @@ static void feedback_frame(Word a,float step){
     for(unsigned i=0;i<2;i++)if(av.blade_tail[i]>0.f)av.blade_tail[i]-=step;
     if(av.marked>0&&(av.marked-=step)<=0)close_token(TARGET_LIGHT);
     bool drawn=sa_weapon_in_hand(a);
-    bool edge=drawn&&edge_visible(a);
-    bool amp=edge&&sa_hud.high>0.f;
-    bool axe=edge&&sa_hud.assist>0.f&&sa_rail_fraction(a)<.5f;
     float at[3];
     if(drawn&&on_part()&&sa_latch_light(a,at)){
-        close_token(EDGE_LIGHT);
         if(av.mid!=145||av.f<164.f)
             illuminate(SW_SA_MARK,WORLD,62,LATCH_CORE,at);
         /* Read one live joint point per update, including hit stop.
@@ -699,25 +684,12 @@ static void feedback_frame(Word a,float step){
                 for(unsigned k=0;k<3;k++)l->pos[k]=at[k];
         }
     }else{
-        if(amp||axe)illuminate(amp?SW_SA_AMP:SW_SA_HOT,ELECTRIC,62,EDGE_LIGHT,0);
-        else close_token(EDGE_LIGHT);
         if(av.mid==144||av.mid==145||av.mid==149)latch_off();
     }
     if(drawn&&av.stance&&(av.mid==182||av.f>=46.f))
         illuminate(SW_SA_GUARD,ELECTRIC,62,STANCE_LIGHT,0);
     if(!drawn){
         close_token(STANCE_LIGHT);close_token(FINISH_ARC);close_token(FINISH_LIGHT);
-    }
-    /* Sword idle and ordinary axe attacks can carry brief GU arcs.
-     * Give the sword's own phial channel and all release effects priority. */
-    bool quiet=!av.mid||(av.mid>=101&&av.mid<=108)||av.mid==120||av.mid==121;
-    if(!amp||!quiet){
-        close_token(AMP_ARC);
-        av.glow_wait=14.f;
-    }else if((av.glow_wait-=step)<=0.f){
-        static const uint8_t spacing[]={39,54,32,47};
-        av.glow_wait=spacing[av.glow_phase++%ARRAY_SIZE(spacing)];
-        illuminate(SW_SA_CHARGE,ELECTRIC,16,AMP_ARC,0);
     }
     field_frame(step);
 }
@@ -735,8 +707,7 @@ void sa_signal(unsigned what,Word a,unsigned id,float f,const float *world){
         }
         if(valid)motion_lights_off();
         av.blade_tail[0]=av.blade_tail[1]=0.f;
-        release_field(valid&&field_valid());av.marked=av.glow_wait=0.f;
-        av.glow_phase=0;
+        release_field(valid&&field_valid());av.marked=0.f;
         av.cast_slot=av.cast_notes=0;
         av.swapping=av.confirm=false;
         av.aiki_left=av.aiki_pose=0;
@@ -753,11 +724,6 @@ void sa_signal(unsigned what,Word a,unsigned id,float f,const float *world){
     switch(what){
     case AV_END:
         motion_lights_off();av.stance=false;motor(false);av.mid=0;
-        if(!edge_visible(a)){
-            close_token(EDGE_LIGHT);
-            close_token(AMP_ARC);
-            av.glow_wait=14.f;
-        }
         break;
     case AV_FRAME:
         pad_sa.sent=0;
@@ -845,13 +811,7 @@ void sa_signal(unsigned what,Word a,unsigned id,float f,const float *world){
         if(id==17||id==18)latch_contact(a);
         play_sa(SND_CONTACT,0);break;
     case AV_SWING:sa_rumble(14,1,.38f);stroke(id);break;
-    case AV_HIGH:{
-        float at[3];joint_at(a,SURGE,at);
-        play_sa(SND_SURGE,0);
-        accent(SW_SA_CLASP,at,0.f);
-        accent(SW_SA_FLUX,at,0.f);
-        break;
-    }
+    case AV_HIGH:play_sa(SND_SURGE,0);break;
     case AV_BURST:
         /* Child 4467 belongs to the release, not to the success branch.
          * When success is already known in this tick, its key wins. */

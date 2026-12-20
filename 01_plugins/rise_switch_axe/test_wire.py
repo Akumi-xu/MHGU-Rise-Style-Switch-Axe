@@ -11,6 +11,7 @@ void forge_log(int level,const char *msg,...){(void)level;(void)msg;}
 static Word hp(Word a,Word value,Word c,Word d){return 0u-value;}
 static Word packet(Word a,Word b,Word c,Word d){
     (void)b;(void)c;(void)d;
+    if(!BYTE(a,0x31e0)&&BYTE(a,0x3216)==43)return 0;
     if(combat.node->id==4464&&reflex_actor==a){
         U(a,0x2898)+=35;
         if(!sa_guard_armor(a,31,0,0)||U(a,0x2898)>=50)return 999;
@@ -125,6 +126,12 @@ unsigned test(unsigned unused){
     EXPECT(check(4133,0,32768)==20&&check(4133,179,0)==20&&check(4133,222,0)==25);
     EXPECT(check(4141,0,0)==25&&!debit_actor&&!armor_actor);
     EXPECT(check(4134,19,0)==80&&check(4134,20,0)==100);
+    BYTE(0x40000,0x3216)=43;
+    H(0x40000,0x321c)=0;
+    EXPECT(check(4132,0,0)==0&&check(4133,34,0)==0&&check(4141,1,0)==0);
+    EXPECT(check(4134,19,0)==0&&check(4134,20,0)==100&&check(4065,10,0)==100);
+    H(0x40000,0x321c)=25;
+    EXPECT(check(4133,34,0)==20);
     EXPECT(check(4135,1,0)==100&&check(4081,1,0)==100);
     return 0;
 }

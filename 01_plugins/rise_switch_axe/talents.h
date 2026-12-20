@@ -13,5 +13,5 @@ static inline unsigned sa_change(unsigned flags,unsigned skill,unsigned level){
     return (flags&~(3u<<shift))|(level<<shift);
 }
 static inline bool sa_valid(unsigned flags){
-    return !(flags>>26)&&sa_level(flags,SA_PHIAL_BOOST)<=1&&sa_count(flags)<=3;
+    return !(flags>>27)&&sa_level(flags,SA_PHIAL_BOOST)<=1&&sa_count(flags)<=3;
 }

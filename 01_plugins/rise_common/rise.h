@@ -14,7 +14,7 @@ float sa_rail_fraction(Word actor);
 enum { AV_BIND, AV_CLEAR, AV_BEGIN, AV_MOTION, AV_END, AV_FRAME, AV_SWING, AV_CAST, AV_HIGH, AV_BURST, AV_MARK, AV_SWAP, AV_AIKI, AV_THRUST_CONTACT, AV_PAD_NODE, AV_PAD_HIT, AV_PAD_SHELL };
 void sa_signal(unsigned what,Word a,unsigned id,float frame,const float *pos);
 enum { RISE_OK, RISE_BAD_ABI, RISE_BAD_WEAPON, RISE_DUPLICATE, RISE_UNSUPPORTED, RISE_LATE };
-enum { RISE_ENTER, RISE_AREA, RISE_SWAP, RISE_LAND, RISE_EXIT, RISE_TICK };
+enum { RISE_ENTER, RISE_AREA, RISE_SWAP, RISE_LAND, RISE_EXIT, RISE_TICK, RISE_PASSIVE };
 typedef struct {
     Word actor, page, area, available;
     float step;
@@ -54,6 +54,7 @@ unsigned sa_draw_gate(unsigned source,unsigned weapon,float frame);
 Word sa_walk_update(Word a,Word b,Word c,Word d,Word held,Word pressed);
 Word sa_evade_update(Word a,Word b,Word c,Word d,Word held,Word pressed);
 bool sa_ledge(const RiseContext *ctx,unsigned held,unsigned pressed);
+unsigned sa_ground_draw_action(Word actor);
 bool sa_draw_owned(Word a);
 struct SaWirePress { uint16_t source,yaw; uint8_t direction; bool moving,reserved; float frame; };
 void sa_capture_wire(Word a,unsigned key,unsigned bugs,struct SaWirePress *press);

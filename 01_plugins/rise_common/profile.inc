@@ -1,6 +1,6 @@
 /* Settings are scoped by GU character and weapon. Neither the equipment tag
  * nor either existing Rise weapon's files are modified. */
-enum { ENABLE=1, HINT=2, BOOK=4, TIMED=8, CHARACTERS=3, KINDS=15 };
+enum { ENABLE=1, HINT=2, BOOK=4, SPLIT=1u<<26, CHARACTERS=3, KINDS=15 };
 /* One byte per character. v0.4 left it zero, v0.5 used its low two bits
  * for finishers. The remaining six bits are relative Silkbind choices,
  * so either older save loads its original choices and the scroll defaults. */
@@ -42,7 +42,7 @@ static unsigned settings(unsigned kind){
     unsigned c=character();
     if(kind>=KINDS||c>=CHARACTERS||!load_profiles())return 0;
     unsigned flags=prefs.choice[c][kind];
-    if(kind==8)flags|=(unsigned)prefs.sa_options[c]<<8|(unsigned)prefs.talents[c]<<16;
+    if(kind==8)flags=(flags&~8u)|(unsigned)prefs.sa_options[c]<<8|(unsigned)prefs.talents[c]<<16;
     return flags;
 }
 static bool save_settings(unsigned kind,unsigned flags){

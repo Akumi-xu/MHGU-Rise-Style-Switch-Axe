@@ -1,17 +1,17 @@
-﻿崛起风格斩斧 v1.0.19-Recomp
+崛起风格斩斧 v1.1.7-Recomp
 
 MOD 功能
 
 • 斩斧支持斧剑变形连段、斧强化、高出力、瓶追击、属性解放、零距离解放和压缩解放，配有专用动作、音效、特效和剑槽显示。金刚连斧、强化敲打、属性充填反击、各类解放及飞翔龙剑延迟爆炸等招式带有镜头震动。
 • 剑击电光、变形火花、属性解放连刺和终爆使用 GU 原版特效。零距离解放、压缩解放、瓶追击与铁虫丝技沿用 GU 素材。普通挥砍不附加刀光。
 • 零距离解放会随怪物部位移动。连刺命中时刺入处闪光，加压后出现短电弧。完整终结和提前引爆的强度不同。
-• 斧强化使斧刃泛出琥珀光，高出力带有间歇的金白色电弧。强力招式在发力前短暂聚光，飞翔龙剑在引爆前照亮爆点。
+• 强力招式在发力前短暂聚光，飞翔龙剑在引爆前照亮爆点。
 • 支持手柄震动，随游戏内震动开关启用。空挥、命中、反击及解放终结有不同反馈。
 • 沿用角色选择的猎人语音。普通攻击随机短喝，强力招式在关键动作发声。连续挥舞和解放连刺不会逐次喊叫。
 • 红书和蓝书可分别设置突进攻击、解放终结、挥舞后变形及两组铁虫丝技。战斗中按 ZL+X+A 切换书页，可衔接先驱或触发合气。
-• 持武时，ZL+X 可选金刚连斧、飞翔龙剑或铁虫丝步伐，ZL+A 可选斩击充能或属性充填反击。支持疾翔、空中悬停、翔虫受身及空中攻击。
+• 持武时，ZL+X 可选金刚连斧、飞翔龙剑或铁虫丝步伐，ZL+A 可选斩击充能或属性充填反击。支持疾翔、空中悬停、翔虫受身及空中攻击。受身时松开 ZL，按 Y 可在落地后使用选中的回复药。
 • 高速变形 Lv3、翔虫使 Lv3、合气 Lv2 常驻。强化持续、瓶变形强化、刃鳞打磨、风绕、业铠【修罗】可另选最多三项。技能按角色保存，两书共用。
-• 可设置按键提示、疾替之书图标和动态持武提示。崛起风格下隐藏并停用原生狩技，切回公会风格后恢复。
+• 在替换技界面按 X 进入斩斧设置，选择「冲刺与武器键」。默认原生模式。分离模式下，R 冲刺或收刀，ZR 拔剑、变形或发动架势反击。设置按角色保存，红蓝书共用。可分别开关按键提示和疾替之书图标。崛起风格下隐藏并停用原生狩技，切回公会风格后恢复。
 
 安装方法
 
@@ -21,20 +21,20 @@ MOD 功能
 4. 装备斩斧，在装备箱的风格列表选择「崛起风格」并确认。再选该行按 A 或 X 打开替换技。L/R 切换红蓝书，A 选择和确认，B 返回。按 X 进入「斩斧设置」，选择「斩斧技能」可预览并保存等级。
 
 
-Rise-Style Switch Axe v1.0.19-Recomp
+Rise-Style Switch Axe v1.1.7-Recomp
 
 Features
 
 • Axe and sword morph combos, Axe Boost, Amped State, phial follow-ups, Element Discharge, Zero Sum Discharge and Compressed Finishing Discharge, with custom animations, audio, effects and gauges. Camera shake accompanies Invincible Gambit, Heavy Slam, Elemental Burst Counter, discharge attacks and the delayed blast of Soaring Wyvern Blade.
 • Sword sparks, morph effects, discharge thrusts and explosions use the original GU effects. Zero Sum Discharge, Compressed Finishing Discharge, phial follow-ups and Silkbind attacks reuse GU assets. Regular swings have no extra slash trails.
 • Zero Sum Discharge follows the struck body part. Each hit flashes at the point of contact, with short electrical arcs as pressure builds. An early discharge produces a smaller blast.
-• Axe Boost adds an amber glow to the axe head. Amped State adds intermittent golden arcs. Heavy attacks flare briefly before the strike, and Soaring Wyvern Blade lights up the blast point just before detonation.
+• Heavy attacks flare briefly before the strike, and Soaring Wyvern Blade lights up the blast point just before detonation.
 • Controller rumble follows the in-game vibration setting, with distinct feedback for swings, hits, counters and finishers.
 • Uses your equipped hunter voice. Light attacks occasionally trigger a grunt. Heavy moves emphasize key moments without repeating calls on every swing or discharge tick.
 • Each scroll has three weapon choices and two Silkbind slots. Press ZL+X+A to swap scrolls, use Swap Evade or trigger Redirection.
-• Choose Invincible Gambit, Soaring Wyvern Blade or Wire Step for ZL+X, and Switch Charger or Elemental Burst Counter for ZL+A. Wiredash, midair hang, Wirefall and aerial attacks are included.
+• Choose Invincible Gambit, Soaring Wyvern Blade or Wire Step for ZL+X, and Switch Charger or Elemental Burst Counter for ZL+A. Wiredash, midair hang, Wirefall and aerial attacks are included. Release ZL and press Y during Wirefall to drink the selected potion after landing.
 • Rapid Morph Lv3, Wirebug Whisperer Lv3 and Redirection Lv2 are always active. Choose up to three additional skills from Power Prolonger, Phial Switch Boost, Bladescale Hone, Wind Mantle and Mail of Hellfire. Skills are saved per character and shared across scrolls.
-• Customize button hints, scroll icons and automatic hint hiding. Rise Style hides and disables Hunter Arts. Switch back to Guild Style to restore them.
+• Press X on the Switch Skills screen and open SA Settings → Dash / Weapon. Native is the default. In Split mode, R dashes or sheathes and ZR draws Sword, morphs or triggers the counter from its stance. Both scrolls share the setting per character. Button hints and the scroll icon can be toggled separately. Rise Style hides and disables Hunter Arts. Switch back to Guild Style to restore them.
 
 Installation
 

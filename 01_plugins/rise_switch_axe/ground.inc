@@ -279,12 +279,17 @@ static void ground_event(unsigned event,const RiseContext *ctx){
             combat.actor=0;
             reset_wire();
         }
+    }
+    if(event==RISE_TICK||event==RISE_PASSIVE){
         if(combat.free_sword>0.f&&(combat.free_sword-=ctx->step)<=0.f){
             combat.free_sword=0.f;
             forge_log(1,"[rise-sa] charger end");
         }
         wind_tick(ctx->actor,ctx->step);
         tick_power(ctx->actor,ctx->step);
+    }
+    if(event==RISE_TICK){
+        tick_contacts(ctx->actor,ctx->step);
         sa_signal(AV_FRAME,ctx->actor,0,ctx->step,0);
         if(escape_request.actor&&(H(ctx->actor,0x2506)!=1||H(ctx->actor,0x250a)!=6))
             escape_request.actor=0;

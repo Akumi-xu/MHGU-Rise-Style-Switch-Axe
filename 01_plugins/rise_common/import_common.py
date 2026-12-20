@@ -49,17 +49,17 @@ def generate(out):
     prefix=prefix.replace('scroll_menu_open() || forge_graphics_isMenuOpen() || radial_owns_input(actor)','menu')
     prefix=prefix.replace('    struct ScrollHudOptions options = scroll_hud_options(book_character());','')
     prefix=prefix.replace('options.visible','flags').replace('SCROLL_HUD_BOOK','BOOK').replace('SCROLL_HUD_SKILLS','HINT')
-    prefix=prefix.replace('!options.dynamic_skills','!(flags&TIMED)').replace('options.dynamic_skills','(flags&TIMED)')
-    prefix=prefix.replace('options.seconds','15')
+    # SA has one persistent hint toggle. Omit the shared countdown entirely.
+    start=prefix.index('    if (!drawn || !(flags & HINT) || !options.dynamic_skills)')
+    end=prefix.index('    if (!drawn && !modifier)',start)
+    prefix=prefix[:start]+'    if (!(flags & HINT)) return;\n'+prefix[end:]
+    prefix=prefix.replace('    bool changed = modifier != scroll_hud_view.modifier;', '')
     emit('guide_state.inc',prefix)
-    # Leave space for the original GU training command line at the bottom.
+    # Inherit the complete LS/CB HUD layout, including the shared vertical offset.
     # Match LS: a queued second wirebug has no visible fill yet.
     fill='    return 1.f - book_session.remaining[i] / book_session.duration[i];'
     if hud.count(fill)!=1:raise ValueError('Shared wire fill changed')
     hud=hud.replace(fill,'    if (book_session.remaining[i] >= book_session.duration[i]) return 0.f;\n'+fill)
-    anchor='(scroll_anchor.y + 32.f)'
-    if hud.count(anchor)!=1:raise ValueError('HUD anchor changed')
-    hud=hud.replace(anchor,'(scroll_anchor.y - 24.f)')
     hook='    draw_scroll_icon(draw, font, view);'
     if hud.count(hook)!=1:raise ValueError('SA meter anchor changed')
     hud=hud.replace('EXPORT void forge_onImGuiFreeRender', '#include "../rise_switch_axe/meter.inc"\nEXPORT void forge_onImGuiFreeRender')

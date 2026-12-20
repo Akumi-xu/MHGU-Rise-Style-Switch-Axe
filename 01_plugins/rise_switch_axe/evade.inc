@@ -47,7 +47,8 @@ static unsigned walk_exit(Word a,const struct Node *s,float f){
     uint16_t origin=H(a,0xfec);
     unsigned id=in.direction==BACK?w->back:w->front;
     if(!id)id=step_start(s->form,in.yaw-origin,(BYTE(a,0x4b6)&4)!=0);
-    if(id==291||gait_loop(id))origin=in.yaw;
+    /* Keep the sampled outgoing yaw, including partial turns (e.g. Sword
+     * F14). GU steers the next strides toward the live stick. */
     return start_walk(a,id,w->start,w->blend,origin);
 }
 

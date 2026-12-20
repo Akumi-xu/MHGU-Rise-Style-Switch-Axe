@@ -56,10 +56,13 @@ static const char *sa_art_help(unsigned page,unsigned key,unsigned choice){
         SA_HELP("X","腾空后按 X 发动突进斩。","Press X in midair to dive forward."),
         SA_HELP("X","配合摇杆向指定方向快速移步。","Tilt the stick to choose where to step."),
         SA_HELP("A","前移并回复剑槽，短时间内不消耗剑槽。","Refill and briefly stop gauge drain."),
-        SA_HELP("A","进入架势，看准攻击按 R 反击。","Take a stance, then press R to counter.")
+        SA_HELP("A","进入架势，看准攻击按 R 反击。","Take a stance, then press R to counter."),
+        SA_HELP("A","进入架势，看准攻击按 ZR 反击。","Take a stance, then press ZR to counter.")
     };
 #undef SA_HELP
     const RiseArt *art=sa_picker_art(page,key,choice);
     if(!art||!art->cost||art->cost>3)return RISE_TEXT("未配置","Unassigned");
-    return help[(key?3u:0u)+choice][art->cost-1][english()];
+    unsigned row=(key?3u:0u)+choice;
+    if(row==4&&(settings(8)&SPLIT))row++;
+    return help[row][art->cost-1][english()];
 }

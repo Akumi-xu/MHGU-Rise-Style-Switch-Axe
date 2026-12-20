@@ -125,7 +125,8 @@ static Word allow_action(Word a,Word g,Word n,Word p){
         const RiseGroundWeapon *w=rise_ground(active);
         if(w&&w->owns&&w->owns(a)){
             if(g==16)return 0;
-            if(g==1&&(n==6||n==2||n==161))return 0;
+            /* GU axe backstep and sidestep must not supersede a Rise evasion gate. */
+            if(g==1&&(n==6||n==13||n==14||n==2||n==161))return 0;
         }
         if((dash_bound(a)||scroll_bound(a))&&(attack||(g==1&&n==6)))return 0;
         if(attack&&scroll_idle(a)&&!scroll_menu_open()&&!forge_graphics_isMenuOpen()){
@@ -140,8 +141,8 @@ static Word update_walk(Word a,Word b,Word c,Word d){
        (FIELD(uint8_t,a,DRAWN)&1)&&!FIELD(uint8_t,a,PHYSICS_MODE)&&combat_active(a)){
         Word p=gameplay_pad();
         bool blocked=!p||scroll_menu_open()||forge_graphics_isMenuOpen();
-        return sa_walk_update(a,b,c,d,blocked?0:FIELD(Word,p,PAD_HELD),
-                              blocked?0:FIELD(Word,p,PAD_PRESSED));
+        return sa_walk_update(a,b,c,d,blocked?0:combat_keys(a,p,PAD_HELD),
+                              blocked?0:combat_keys(a,p,PAD_PRESSED));
     }
     return call(0x2e5810,a,b,c,d);
 }
@@ -152,8 +153,8 @@ static Word update_evade(Word a,Word b,Word c,Word d){
        (FIELD(uint8_t,a,DRAWN)&1)&&combat_active(a)){
         Word p=gameplay_pad();
         bool blocked=!p||scroll_menu_open()||forge_graphics_isMenuOpen();
-        return sa_evade_update(a,b,c,d,blocked?0:FIELD(Word,p,PAD_HELD),
-                               blocked?0:FIELD(Word,p,PAD_PRESSED));
+        return sa_evade_update(a,b,c,d,blocked?0:combat_keys(a,p,PAD_HELD),
+                               blocked?0:combat_keys(a,p,PAD_PRESSED));
     }
     return call(0x2cbfcc,a,b,c,d);
 }
@@ -161,7 +162,7 @@ static Word update_ledge(Word a,Word b,Word c,Word d){
     if(combat_active(a)&&FIELD(uint16_t,a,ACTION_GROUP)==4&&
        !scroll_menu_open()&&!forge_graphics_isMenuOpen()){
         Word pad=gameplay_pad();
-        if(pad&&sa_ledge(&ctx,FIELD(Word,pad,PAD_HELD),FIELD(Word,pad,PAD_PRESSED)))return 0;
+        if(pad&&sa_ledge(&ctx,combat_keys(a,pad,PAD_HELD),combat_keys(a,pad,PAD_PRESSED)))return 0;
     }
     return call(0x2c8110,a,b,c,d);
 }
@@ -187,8 +188,8 @@ static Word update_carrier(Word a,Word b,Word c,Word d){
         if(w&&FIELD(uint16_t,a,ACTION_GROUP)==16){
             Word p=gameplay_pad();
             bool blocked=!p||scroll_menu_open()||forge_graphics_isMenuOpen();
-            if(w->ground&&w->ground(a,blocked?0:FIELD(Word,p,PAD_HELD),
-                                      blocked?0:FIELD(Word,p,PAD_PRESSED)))return 0;
+            if(w->ground&&w->ground(a,blocked?0:combat_keys(a,p,PAD_HELD),
+                                      blocked?0:combat_keys(a,p,PAD_PRESSED)))return 0;
         }
     }
     return call(0x2b8178,a,b,c,d);
@@ -225,6 +226,8 @@ EXPORT void forge_onLoad(PluginInitParam *p){rise_name(p,"Rise Style - Switch Ax
 EXPORT void forge_onInit(void){base=forge_mem_getMainTextAddr();}
 EXPORT void forge_onUpdate(float dt){
     (void)dt;
+    Word sampled=sampled_actor;
+    sampled_actor=0;
     static unsigned frame;
     static Word owner,bank;
     static float previous_frame;
@@ -242,6 +245,7 @@ EXPORT void forge_onUpdate(float dt){
         sealed=true;
         for(unsigned k=0;k<KINDS;k++)if(registry[k])installed=true;
         if(!installed){forge_log(2,"[rise-base] no adapter, no hooks installed");return;}
+        install_axe_input();
         if(morph_weapon_entry(0x2e846c,0xe92d4df0,0xe28db018))
             forge_hook_create((void*)(base+0x2e846c),(void*)wire_floor,(void**)&native_floor);
         if(!native_floor){
@@ -285,6 +289,7 @@ EXPORT void forge_onUpdate(float dt){
         return;
     }
     unsigned zone=FIELD(uint8_t,a,ROLL_AREA);
+    bool live_sample=sampled==a&&active&&ctx.area==zone;
     ctx.step=FIELD(float,a,0x1c);
     ctx.options=flags;
     if(!active){
@@ -320,7 +325,21 @@ EXPORT void forge_onUpdate(float dt){
     previous_motion=clip;
     bool menu=scroll_menu_open()||forge_graphics_isMenuOpen();
     float hud_step=ctx.step>0.f&&ctx.step<=6.f?ctx.step:0.f;
+    /* The local GU reader still runs during reactions with a static pose.
+     * Never replay combat, and consume at most one delta per Forge sample. */
+    bool sim=ctx.step>0.f&&ctx.step<30.f&&!menu;
+    bool passive=sim&&live_sample&&(frozen||!hud_step);
+#ifdef SA_PROBE
+    if(book_session.remaining[0]>0||sa_hud.free_sword>0)
+        forge_log(1,"[clock] group=%u action=%u step100=%u read=%u frozen=%u menu=%u bug100=%u free=%u",
+            FIELD(uint16_t,a,ACTION_GROUP),FIELD(uint16_t,a,ACTION_NO),(unsigned)(ctx.step*100),
+            live_sample,frozen,menu,(unsigned)(book_session.remaining[0]*100),(unsigned)sa_hud.free_sword);
+#endif
     if(frozen||!hud_step||menu){
+        if(passive){
+            if(!(dash_bound(a)&&wiredash.phase==DASH_HANG))tick_pool(a,ctx.step);
+            event(RISE_PASSIVE);
+        }
         /* A stationary motion clock pauses combat, not the HUD. */
         update_hud(a,hud_step,flags,menu);
         if(menu||!hud_step||!pending.drawn||!pending.face||
@@ -332,8 +351,8 @@ EXPORT void forge_onUpdate(float dt){
     update_keys(a);
     update_silk(a);
     Word pad=gameplay_pad();
-    ctx.held=pad?FIELD(Word,pad,PAD_HELD):0;
-    ctx.pressed=pad?FIELD(Word,pad,PAD_PRESSED):0;
+    ctx.held=pad?combat_keys(a,pad,PAD_HELD):0;
+    ctx.pressed=pad?combat_keys(a,pad,PAD_PRESSED):0;
     event(RISE_TICK);
     update_hud(a,hud_step,flags,false);
 }

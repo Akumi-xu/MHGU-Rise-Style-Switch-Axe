@@ -15,7 +15,7 @@ static void update_hud(Word actor,float step,unsigned flags,bool menu){
     unsigned guide=drawn?sa_air_guide(a,mod,english(),free_count(),&air):SA_GUIDE_BASE;
     if(guide==SA_GUIDE_COMMANDS){
         for(unsigned i=0;i<3;i++){
-            base_commands[i]=air.keys[i];
+            base_commands[i]=(flags&SPLIT)&&air.keys[i]&&air.keys[i][0]=='R'&&!air.keys[i][1]?"ZR":air.keys[i];
             guide_names[i]=air.names[i];
             guide_ready[i]=air.ready[i];
             if(air.keys[i])scroll_hud_view.guide=GUIDE_WEAPON;
@@ -25,7 +25,7 @@ static void update_hud(Word actor,float step,unsigned flags,bool menu){
     if(!mod){
         base_commands[0]=RISE_TEXT("移动中 X","Move + X");
         base_commands[1]=RISE_TEXT("X+A 后 X","X+A, then X");
-        base_commands[2]=RISE_TEXT("挥舞中 R","Swing: R");
+        base_commands[2]=(flags&SPLIT)?RISE_TEXT("挥舞中 ZR","Swing: ZR"):RISE_TEXT("挥舞中 R","Swing: R");
         for(unsigned i=0;i<SA_SWITCH_COUNT;i++){
             const RiseSkillPair *pair=sa_switch_pair(active,i);
             if(!pair)return;
@@ -84,11 +84,12 @@ EXPORT void forge_onImGuiRender(void){
     igTextUnformatted(RISE_TEXT(editor.weapon->zh,editor.weapon->en),0);
     const char *labels[]={RISE_TEXT("启用崛起风格（公会）","Enable Rise Style (Guild)"),
         RISE_TEXT("显示按键提示","Button Hints"),RISE_TEXT("显示疾替之书","Switch Skill Scroll"),
-        RISE_TEXT("动态显示持武提示","Auto-hide drawn skill hints")};
+        RISE_TEXT("分离模式（R 冲刺或收刀，ZR 武器）","Split (R dash/sheathe, ZR weapon)")};
     for(unsigned i=0;i<ARRAY_SIZE(labels);i++){
-        bool on=editor.flags&(1u<<i);
+        unsigned mask=i==3?SPLIT:1u<<i;
+        bool on=editor.flags&mask;
         if(igCheckbox(labels[i],&on)){
-            editor.flags^=1u<<i;
+            editor.flags^=mask;
             editor.pending=true;
         }
     }

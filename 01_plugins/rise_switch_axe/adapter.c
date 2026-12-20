@@ -5,6 +5,9 @@
 /* Guild training 30233. The base asks us to recognize native action starts
  * after checking for a common travel carrier. */
 #include "ground.inc"
+unsigned sa_ground_draw_action(Word actor){
+    return can_morph(gauge(actor))?1u:35u;
+}
 static const RiseSwitchWeapon adapter={.combat={.weapon={
     .abi=RISE_ABI,.size=sizeof(RiseSwitchWeapon),.kind=8,.vtable=0x174d838,.carrier=2,
     .zh="斩斧",.en="Switch Axe",.clips=clips,.count=sizeof clips/sizeof *clips,
