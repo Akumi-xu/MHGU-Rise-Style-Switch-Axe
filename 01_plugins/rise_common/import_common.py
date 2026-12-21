@@ -36,6 +36,11 @@ def generate(out):
     # Ground/air casts own different Cmd 21 and 22 draw windows on SA.
     src+='#include "landing.inc"\n'+travel('static bool start_wire_dodge(', 'static bool update_wire_air_commands(')
     src+='#include "travel_air.inc"\n'+travel('static void update_wiredash(')
+    # During SA wirefall R is a sprint input, including taps buffered before F30.
+    # Keep X and the separate ZR draw, and leave ordinary wiredashes alone.
+    flight='update_wirefall_flight(actor, frame, pressed, held);'
+    if src.count(flight)!=1:raise ValueError('Wirefall dispatch changed')
+    src=src.replace(flight,'update_wirefall_flight(actor, frame, pressed & ~PAD_R, held);')
     emit('travel.inc',src)
     hud,update=(SHARED/'scroll_hud.inc').read_text(encoding='utf8').split('static void update_scroll_hud(')
     # Preserve the common LS/CB actor, fade, visibility and release timer.
@@ -72,7 +77,16 @@ def generate(out):
     if hud.count(marker)!=1:raise ValueError('scroll column anchor changed')
     hud=hud.replace(marker,'        if (scroll_hud_view.guide == GUIDE_WEAPON && !weapon_commands[i]) continue;\n'+marker)
     emit('gauge.inc',hud[:i]+'    const char *const *weapon_commands = base_commands;\n'+hud[hud.index('    if (scroll_hud_view.guide == GUIDE_HIDDEN)',i):])
-    redirect=(CB/'redirection.inc').read_text(encoding='utf8')
+    # Import Redirection without CB's upswing capsule hook or expansion counter.
+    def redir(start,end):return segment('redirection',start,end)
+    redirect=redir('#include "redirection_recovery.h"', 'static Word (*original_hunter_capsule)')
+    redirect+=functions('redirection','monster_attack_owner')
+    redirect+=redir('static void redirection_recover_bug(', '    bool clash =')
+    redirect+='    if (!attack || !scroll_bound(actor) || (scroll_pose >= SCROLL_EVADE_SWORD && !scroll_auto_evade) ||\n'
+    redirect+='        scroll_redirection_area != FIELD(uint8_t, actor, ROLL_AREA))\n'
+    redirect+=redir('        return native(manager, attack, actor, d, e, f);','        if (clash && monster)')
+    redirect+='        if (scroll_bound(actor)) redirection_on_contact(actor, monster);\n'
+    redirect+=redir('    }\n    return result;\n}\n\nstatic Word redirection_hit(', '    if (original_redirection_hit &&')+'}\n'
     if redirect.count('return redirection_hit_packet(')!=2:raise ValueError('hunter packet hooks changed')
     redirect=redirect.replace('static Word redirection_hit(', '#include "../rise_switch_axe/mail_packet.inc"\nstatic Word redirection_hit(')
     redirect=redirect.replace('return redirection_hit_packet(', 'return mail_packet(')
@@ -82,7 +96,7 @@ def generate(out):
     success='    redirection_recover_bug(actor);'
     if redirect.count(success)!=1:raise ValueError('Redirection success changed')
     redirect=redirect.replace(success,success+'\n    sa_signal(AV_AIKI,actor,0,frame,0);')
-    emit('redirect.inc',functions('airdash','hunter_contact_can_evade')+redirect)
+    emit('redirect.inc',functions('airdash','hunter_evade_type hunter_contact_can_evade')+redirect)
 
     bank=(SHARED/'runtime.inc').read_text(encoding='utf8').replace('rise_shared_wire"', 'rise_base_wire"').replace('[rise-wire]', '[rise-base]')
     # C macros still use the generic X-macro table in the private run folder.

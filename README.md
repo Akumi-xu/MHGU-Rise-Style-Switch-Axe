@@ -1,14 +1,14 @@
-# 崛起风格斩斧 / Rise-Style Switch Axe · v1.1.8-Recomp
+# 崛起风格斩斧 / Rise-Style Switch Axe · v1.1.9-Recomp
 
 MHGU Recomp · [中文](#中文) · [English](#english)
 
 ## 中文
 
-[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.8-Recomp/Rise-Style-Switch-Axe-v1.1.8-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.8-Recomp/Rise-Style-Switch-Axe-v1.1.8-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.8-Recomp)
+[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.9-Recomp/Rise-Style-Switch-Axe-v1.1.9-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.9-Recomp/Rise-Style-Switch-Axe-v1.1.9-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.9-Recomp)
 
-### v1.1.8 更新
+### v1.1.9 更新
 
-修复原生模式下持武时按 ZR 误触变形的问题，包括斧纵斩和翻滚后的派生。默认用 R 变形，互换肩键后用 ZR。收刀时仍可用 ZL+ZR 定向疾翔。
+修复翔虫受身飞行中按住 R 会自动拔刀攻击的问题。现在可以提前按住 R 准备落地冲刺。X 空中攻击和分离模式的 ZR 拔剑保持不变。
 
 在替换技界面按 X，打开「斩斧设置 → 冲刺与武器键」。分离模式仍用 R 冲刺或收刀，ZR 拔剑、变形或释放反击。
 
@@ -31,15 +31,15 @@ MHGU Recomp · [中文](#中文) · [English](#english)
 
 更新前备份旧版，保留角色设置。不要同时加载其他替换斩斧动作或装备箱同一菜单资源的 MOD。停用时先切回公会风格，关闭游戏后移出 `mods/RiseSwitchAxe`。
 
-Windows Recomp 0.22.2、Forge 2.0.0 单人训练，裁剪版脚本输入。两种肩键布局均测试了空中变形、疾翔后拔剑和反击架势释放，另抽测连招与虫技。完整版、实体手柄、安卓及联机未单独测试。
+在 Windows Recomp 0.23.4、Forge 2.0.0、60 fps 单人训练中用脚本输入验证了裁剪版的受身 R、X 和分离模式 ZR。使用存档副本混装 42 个 MOD 时也验证了受身 R，未加载水战。未逐项测试其他 MOD 功能，完整版、肩键互换、实体手柄、Android 和联机未单独验证。
 
 ## English
 
-[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.8-Recomp/Rise-Style-Switch-Axe-v1.1.8-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.8-Recomp/Rise-Style-Switch-Axe-v1.1.8-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.8-Recomp)
+[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.9-Recomp/Rise-Style-Switch-Axe-v1.1.9-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.9-Recomp/Rise-Style-Switch-Axe-v1.1.9-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.9-Recomp)
 
-### Changes in v1.1.8
+### Changes in v1.1.9
 
-Fixed unintended morphs when pressing ZR with the weapon drawn in Native mode, including follow-ups after an axe overhead slash or a roll. R morphs by default. With the in-game shoulder swap enabled, ZR morphs instead. ZL+ZR still performs an aimed Wiredash while sheathed.
+Holding R during Wirefall no longer triggers an aerial draw attack. You can hold R to prepare to sprint on landing. X still attacks in the air, and ZR still draws the sword in Split mode.
 
 Press X on the Switch Skills screen and open SA Settings → Dash / Weapon. In Split mode, R still dashes or sheathes and ZR draws the sword, morphs or releases the counter.
 
@@ -62,6 +62,6 @@ Press X on the Switch Skills screen and open SA Settings → Dash / Weapon. In S
 
 Back up the previous version and keep your character settings. Avoid other mods replacing the same Switch Axe motions or Item Box menu assets. To uninstall, select Guild Style, close the game and move `mods/RiseSwitchAxe` out of the mods folder.
 
-Tested with scripted inputs in single-player training on Windows Recomp 0.22.2 with Forge 2.0.0 and ARC-Trimmed. Both shoulder layouts were tested for aerial morphs, sword draws after Wiredash and counter stance release. Selected combos and Silkbind attacks were also tested. Full, physical controllers, Android and multiplayer were not separately tested.
+Tested R and X during Wirefall and Split-mode ZR with scripted inputs in single-player training on Windows Recomp 0.23.4, Forge 2.0.0, at 60 fps using ARC-Trimmed. R also passed with a copied save and 42 mods, excluding underwater combat. Individual features of other mods, Full, swapped shoulders, physical controllers, Android and multiplayer were not separately tested.
 
 [构建说明 / Build instructions](BUILD.md) · [许可范围 / License scope](NOTICE.md) · [MulanPSL-2.0](LICENSE)

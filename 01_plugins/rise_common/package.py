@@ -6,7 +6,7 @@ import sys
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
-VERSION='v1.1.8-Recomp'
+VERSION='v1.1.9-Recomp'
 OUTPUT=ROOT/'02_build/成品MOD/崛起风格斩斧'/VERSION
 LANGUAGES=('chS','chT','eng','fre','ger','ita','spa')
 FILES=('plugins/rise_switch_axe.nro','arc/forge/rise_base_wire.arc','arc/forge/rise_sa_audio.arc','arc/player/quest/w08.arc',

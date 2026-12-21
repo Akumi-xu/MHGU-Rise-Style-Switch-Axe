@@ -1,4 +1,4 @@
-# 本地构建 / Local build · v1.0.19-Recomp
+# 本地构建 / Local build · v1.1.9-Recomp
 
 源码按 MHGU MOD 工作区布局保留。将这些目录放入独立的开发工作区，准备自己的 MHGU 1.4.0 RomFS、曙光转储和本地生成的动作及音频输入。仅克隆仓库无法重建安装包。构建资源只在开发时使用，安装斩斧无需其他武器 MOD。
 
@@ -23,4 +23,4 @@ if ($LASTEXITCODE) { throw 'Build failed' }
 python -B 01_plugins/rise_common/package.py $run
 ```
 
-输出 / Output: 02_build/成品MOD/崛起风格斩斧/v1.0.19-Recomp/
+输出 / Output: 02_build/成品MOD/崛起风格斩斧/v1.1.9-Recomp/
