@@ -63,6 +63,8 @@ unsigned test(unsigned unused){
     EXPECT(walk_gate(293,38,true)->start==8&&walk_gate(291,38,true)->start==2);
     EXPECT(!walk_gate(4323,13.75f,true)&&walk_gate(4323,14,true)->start==30);
     EXPECT(walk_gate(797,7,false)->front==1884&&walk_gate(4249,45,false)->front==4315);
+    EXPECT(walk_gate(1884,0,true)&&walk_gate(4315,0,true));
+    EXPECT(!walk_gate(1884,0,false)&&!walk_gate(4315,0,false));
     EXPECT(!walk_gate(238,41.75f,true)&&walk_gate(238,42,true));
     EXPECT(!walk_gate(243,80.75f,true)&&walk_gate(243,81,true));
     EXPECT(!walk_gate(4013,65.75f,true)&&walk_gate(4013,66,true));

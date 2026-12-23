@@ -137,6 +137,23 @@ static Word allow_action(Word a,Word g,Word n,Word p){
     return call(0x2ab670,a,g,n,p);
 }
 static Word update_walk(Word a,Word b,Word c,Word d){
+    /* GU's stop waits for MotionEnd even after the stick returns. Only
+     * interrupt known sheathed ground clips, never another mod's gait. */
+    if(FIELD(uint16_t,a,ACTION_GROUP)==2&&!(FIELD(uint8_t,a,DRAWN)&1)&&
+       FIELD(uint8_t,a,5)&&!FIELD(uint8_t,a,PHYSICS_MODE)&&combat_active(a)&&
+       !scroll_menu_open()&&!forge_graphics_isMenuOpen()){
+        Word pad=gameplay_pad();
+        unsigned n=FIELD(uint16_t,a,ACTION_NO),clip=FIELD(uint16_t,a,MAIN_MOTION);
+        if(pad&&!(FIELD(Word,pad,PAD_PRESSED)&(PAD_X|PAD_A|PAD_B|PAD_Y|PAD_ZR))){
+            bool move=FIELD(uint16_t,a,STICK_MAGNITUDE)>=50;
+            bool pivot=n==4&&clip==42;
+            if(move&&((n==3&&clip==30)||pivot)){
+                face_heading(a,input_heading(a));
+                request_action(a,2,sa_gait_action(a,FIELD(Word,pad,PAD_HELD)));
+            }else if(!move&&(pivot||((n==1||n==2||n==5)&&(clip==3||clip==4))||
+                             (n==13&&clip==38)))request_action(a,2,FIELD_STOP_ACTION);
+        }
+    }
     if(FIELD(uint16_t,a,ACTION_GROUP)==2&&!FIELD(uint16_t,a,ACTION_NO)&&
        (FIELD(uint8_t,a,DRAWN)&1)&&!FIELD(uint8_t,a,PHYSICS_MODE)&&combat_active(a)){
         Word p=gameplay_pad();

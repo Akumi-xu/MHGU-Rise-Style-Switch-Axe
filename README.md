@@ -1,14 +1,14 @@
-# 崛起风格斩斧 / Rise-Style Switch Axe · v1.1.9-Recomp
+# 崛起风格斩斧 / Rise-Style Switch Axe · v1.2.0-Recomp
 
 MHGU Recomp · [中文](#中文) · [English](#english)
 
 ## 中文
 
-[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.9-Recomp/Rise-Style-Switch-Axe-v1.1.9-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.9-Recomp/Rise-Style-Switch-Axe-v1.1.9-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.9-Recomp)
+[下载完整版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.2.0-Recomp/Rise-Style-Switch-Axe-v1.2.0-Recomp-Full.zip) · [下载裁剪版](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.2.0-Recomp/Rise-Style-Switch-Axe-v1.2.0-Recomp-ARC-Trimmed.zip) · [发布页](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.2.0-Recomp)
 
-### v1.1.9 更新
+### v1.2.0 更新
 
-修复翔虫受身飞行中按住 R 会自动拔刀攻击的问题。现在可以提前按住 R 准备落地冲刺。X 空中攻击和分离模式的 ZR 拔剑保持不变。
+缩短收刀跑动、冲刺和持斧持剑时的起步与停步等待。松杆后再推即可重新起步，短推后反向也更快。疾翔和翔虫受身中落地后能更早接跑或冲刺，保留翻滚、拔刀和受身时按 R 不误攻击的行为。持续跑速和摇杆死区不变。
 
 在替换技界面按 X，打开「斩斧设置 → 冲刺与武器键」。分离模式仍用 R 冲刺或收刀，ZR 拔剑、变形或释放反击。
 
@@ -31,15 +31,15 @@ MHGU Recomp · [中文](#中文) · [English](#english)
 
 更新前备份旧版，保留角色设置。不要同时加载其他替换斩斧动作或装备箱同一菜单资源的 MOD。停用时先切回公会风格，关闭游戏后移出 `mods/RiseSwitchAxe`。
 
-在 Windows Recomp 0.23.4、Forge 2.0.0、60 fps 单人训练中用脚本输入验证了裁剪版的受身 R、X 和分离模式 ZR。使用存档副本混装 42 个 MOD 时也验证了受身 R，未加载水战。未逐项测试其他 MOD 功能，完整版、肩键互换、实体手柄、Android 和联机未单独验证。
+Windows Recomp 0.23.4、Forge 2.0.0、60 fps 单人训练，裁剪版脚本输入。测试了停步重推、短冲反向、斧剑移动、疾翔落地翻滚及拔刀、翔虫受身落地冲刺。剑形态反向仍有转身动作。未单独测试完整版、实体手柄、混装、Android 或联机。
 
 ## English
 
-[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.9-Recomp/Rise-Style-Switch-Axe-v1.1.9-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.1.9-Recomp/Rise-Style-Switch-Axe-v1.1.9-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.1.9-Recomp)
+[Download Full](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.2.0-Recomp/Rise-Style-Switch-Axe-v1.2.0-Recomp-Full.zip) · [Download ARC-Trimmed](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v1.2.0-Recomp/Rise-Style-Switch-Axe-v1.2.0-Recomp-ARC-Trimmed.zip) · [Release page](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v1.2.0-Recomp)
 
-### Changes in v1.1.9
+### Changes in v1.2.0
 
-Holding R during Wirefall no longer triggers an aerial draw attack. You can hold R to prepare to sprint on landing. X still attacks in the air, and ZR still draws the sword in Split mode.
+Walking and sprinting resume sooner after you release and reapply the stick. Axe and sword starts and stops respond faster, including reversals after short taps. Medium landings after Wiredash and Wirefall hand off to running or sprinting sooner. Rolls and draw attacks remain available, and R during Wirefall still keeps the weapon sheathed. Sustained speed and stick dead zones are unchanged.
 
 Press X on the Switch Skills screen and open SA Settings → Dash / Weapon. In Split mode, R still dashes or sheathes and ZR draws the sword, morphs or releases the counter.
 
@@ -62,6 +62,6 @@ Press X on the Switch Skills screen and open SA Settings → Dash / Weapon. In S
 
 Back up the previous version and keep your character settings. Avoid other mods replacing the same Switch Axe motions or Item Box menu assets. To uninstall, select Guild Style, close the game and move `mods/RiseSwitchAxe` out of the mods folder.
 
-Tested R and X during Wirefall and Split-mode ZR with scripted inputs in single-player training on Windows Recomp 0.23.4, Forge 2.0.0, at 60 fps using ARC-Trimmed. R also passed with a copied save and 42 mods, excluding underwater combat. Individual features of other mods, Full, swapped shoulders, physical controllers, Android and multiplayer were not separately tested.
+Tested with scripted inputs in single-player training on Windows Recomp 0.23.4 with Forge 2.0.0 at 60 fps using ARC-Trimmed. Checks covered restarts, short sprint reversals, axe and sword movement, rolling and drawing after Wiredash, and sprinting after Wirefall. Sword mode still turns before moving in reverse. Full, physical controllers, mixed mod setups, Android and multiplayer were not separately tested.
 
 [构建说明 / Build instructions](BUILD.md) · [许可范围 / License scope](NOTICE.md) · [MulanPSL-2.0](LICENSE)

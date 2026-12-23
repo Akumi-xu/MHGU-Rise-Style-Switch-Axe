@@ -59,6 +59,8 @@ def native_models(members,requests,metadata):
 
 def append(members,requests,metadata):
     source=ROOT/'02_build/成品MOD/盾斧崛起风格/崛起风格盾斧_v1.5.0-Recomp-Full.zip'
+    if not source.exists():
+        source=source.with_name('Rise-Style-Charge-Blade_v1.5.6-Recomp-Full.zip')
     with ZipFile(source) as z:
         template=entries(z.read('romfs/nativeNX/arc/forge/rise_cb_wire.arc'))
     desc=next(x for x in pel_groups(template['effect/pel/pl/rise_cb_wire',PEL][1])[2] if x['uid']==0x3e7c)

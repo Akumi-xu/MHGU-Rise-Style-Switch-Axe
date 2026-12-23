@@ -97,15 +97,16 @@ static const struct Escape *escape_target(unsigned target,int16_t delta){
     }
     return escape_by_id(target);
 }
+static bool gait_stop(unsigned id){return id==1884||id==4315;}
 static const struct WalkExit *walk_gate(unsigned source,float f,bool moving){
     for(unsigned i=0;i<sizeof escape_moves/sizeof *escape_moves;i++){
         const struct WalkExit *w=escape_moves+i;
-        if(w->source==source&&f>=w->open&&f<=w->end&&moving==(w->stick!=4))return w;
+        if(w->source==source&&(f>=w->open||(moving&&gait_stop(source)))&&
+           f<=w->end&&moving==(w->stick!=4))return w;
     }
     return 0;
 }
 static bool gait_loop(unsigned id){return id==797||id==4249;}
-static bool gait_stop(unsigned id){return id==1884||id==4315;}
 static bool evade_walk(unsigned id){
     return id==291||id==293||gait_loop(id)||gait_stop(id)||id==1887||
            id==1890||id==1891||id==4318||(id>=4320&&id<=4323);

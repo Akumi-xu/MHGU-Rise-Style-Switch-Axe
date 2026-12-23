@@ -33,6 +33,11 @@ enum { FALL_LANDING=8, FALL_ITEM_SHIFT=8 };
 static bool fall_item_allowed(unsigned held){
     return !(held&(PAD_L|PAD_ZL))&&!scroll_menu_open()&&!forge_graphics_isMenuOpen();
 }
+static unsigned sa_gait_action(Word a,unsigned held){
+    unsigned sprint=(ctx.options&SPLIT)||!native_swapped()?PAD_R:PAD_ZR;
+    if((held&sprint)&&!(held&PAD_L)&&FIELD(float,a,ROLL_STAMINA)>150.f)return 2;
+    return FIELD(uint16_t,a,STICK_MAGNITUDE)>=110?1:0;
+}
 /* Resolve only the wire-specific landing. Let GU select walking, rolling,
  * draw and sheath clips so Base Movement sees the real weapon and form. */
 static void update_wire_landing(Word a,float f,unsigned pressed,unsigned held){
@@ -49,7 +54,9 @@ static void update_wire_landing(Word a,float f,unsigned pressed,unsigned held){
     }
     if(!scroll_menu_open()&&!(held&PAD_ZL)){
         if((pressed&PAD_X)&&f>=land->draw-land->draw_pre)wiredash.follow|=WIRE_FOLLOW_SWORD;
-        if((pressed&PAD_B)&&land->roll&&f>=land->roll-land->roll_pre)wiredash.follow|=WIRE_FOLLOW_ROLL;
+        /* The carrier reads the edge before the displayed motion advances. */
+        if((pressed&PAD_B)&&land->roll&&f+FIELD(float,a,0x1c)>=land->roll-land->roll_pre)
+            wiredash.follow|=WIRE_FOLLOW_ROLL;
     }
     if(wiredash.follow&FALL_LANDING){
         if(!fall_item_allowed(held)||wiredash.pending_wire||wiredash.pending_swap||
@@ -57,6 +64,7 @@ static void update_wire_landing(Word a,float f,unsigned pressed,unsigned held){
         else{
             if(pressed&PAD_Y)wiredash.follow=(wiredash.follow&255)|(fall_medicine(a)<<FALL_ITEM_SHIFT);
             unsigned item=wiredash.follow>>FALL_ITEM_SHIFT;
+            if(item&&f<(land->item?land->item:land->move))return;
             if(item&&f>=(land->item?land->item:land->move)){
                 wiredash.follow&=255;
                 if(drink_after_fall(a,item))return;
@@ -88,7 +96,18 @@ static void update_wire_landing(Word a,float f,unsigned pressed,unsigned held){
                 }
             }
         }
-        if(f+FIELD(float,a,0x1c)<wiredash.land_length&&!(move&&f>=land->move))return;
+        unsigned gate=wiredash.landing==WIRE_MIDDLE_WAIT?wire_land_motions[WIRE_MIDDLE_RUN].move:land->move;
+        if(wiredash.landing==WIRE_SLIDE_RUN&&move&&wire_steer(a,wiredash.land_heading)==WIRE_BACK)gate=5;
+        bool ready=move&&f>=gate;
+        if(f+FIELD(float,a,0x1c)<wiredash.land_length&&!ready)return;
+        if(ready&&!wiredash.pending_wire&&!wiredash.pending_swap&&!(wiredash.follow&~FALL_LANDING)&&
+           !scroll_menu_open()&&!forge_graphics_isMenuOpen()){
+            face_heading(a,input_heading(a));
+            finish_wire_landing(a);
+            request_action(a,2,sa_gait_action(a,held));
+            event(RISE_LAND);
+            return;
+        }
     }
     if(move)face_heading(a,input_heading(a));
     else if(wiredash.landing>=WIRE_SLIDE_FRONT)face_heading(a,wiredash.land_heading);

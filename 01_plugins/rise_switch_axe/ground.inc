@@ -21,7 +21,7 @@ static struct {
     struct Intent buffered,reserve;
     unsigned next_hit,sub,spent,swings;
     float since_x,free_sword;
-    float assist,since_a,previous,stamina;
+    float assist,since_a,previous,stamina,entry_frame;
     unsigned pair_face,bugs;
     float pair_time;
     float stride[3];
@@ -175,9 +175,9 @@ static void carry_stride(Word a){
 static Call native_escape_root;
 static Word escape_root(Word a,Word b,Word c,Word d){
     if(!a||a!=combat.actor||BYTE(a,0x2505)||
-       (!combat.carry&&!combat.turn&&F(a,0x500)>=3.f)||!owns_ground(a)||
+       (!combat.carry&&!combat.turn&&F(a,0x500)>=combat.entry_frame+3.f)||!owns_ground(a)||
        (combat.group!=1&&!combat.turn&&!evade_walk(combat.node->id)))return native_escape_root(a,b,c,d);
-    bool unlock=(combat.carry||F(a,0x500)<3.f)&&(U(a,0x4bc)&1);
+    bool unlock=(combat.carry||F(a,0x500)<combat.entry_frame+3.f)&&(U(a,0x4bc)&1);
     if(combat.carry)carry_stride(a);
     if(unlock)U(a,0x4bc)&=~1u;
     Word result=native_escape_root(a,b,c,d);
@@ -394,6 +394,7 @@ static unsigned play(Word a,unsigned id,float start,unsigned blend,bool paid){
     combat.actor=a;
     combat.action=H(a,0x250a);
     combat.group=H(a,0x2506);
+    combat.entry_frame=combat.group==2&&evade_walk(id)?start:0.f;
     combat.turn=turn_for(s->mid);
     combat.origin=H(a,0xfec);
     combat.exit_adjust=0;
@@ -696,6 +697,13 @@ static unsigned ground_update(Word a,Word held,Word pressed){
      * The landing begins at 80 and has its own restricted Cmd 2. */
     if(air_thrust(s->id)&&(pressed&X)&&!(held&(ZL|L))&&
        touch_gate(s->id,f))buffer(a,intent(a,SA_X,true),f);
+    /* The axe has only quarter-turn starts. Blend the remaining angle
+     * toward the live stick during the turn instead of waiting for the loop. */
+    if(combat.group==2&&(s->id==1890||s->id==1891)&&combat.turn&&H(a,0x1410)>=50){
+        uint16_t end=turned_heading(combat.turn,combat.origin,combat.turn->last);
+        unsigned limit=(unsigned)(F(a,0x1c)*2048.f+.5f);
+        combat.origin+=steer(end,intent(a,0,false).yaw,limit)-end;
+    }
     if(combat.turn)face(a,turned_heading(combat.turn,combat.origin,f));
     if(combat.aim_span>0.f){
         float elapsed=f-combat.aim_start;

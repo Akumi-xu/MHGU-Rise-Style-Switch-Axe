@@ -42,6 +42,21 @@ static bool air_follow_bound(Word actor)
         FIELD(uint16_t, actor, MAIN_MOTION) == 0x500 + air_slot;
 }
 
+/* This follows the bound action, independent of armor and phial count.
+   Touchdown can start as late as F110. Keep the slam steady through the
+   last hit, then restore separation before the shared recovery clip. */
+static float saed_body_push_weight(Word actor)
+{
+    if (actor && actor == air_actor && air_index == AIR_SAED && air_follow_bound(actor)) {
+        if (air_phase == AIR_ATTACK || air_phase == AIR_LOOP) return 0.f;
+        if (air_phase != AIR_LAND) return 1.f;
+    } else if (!actor || actor != release_actor || release_stage != RELEASE_SAED || !release_active(actor)) {
+        return full_push_weight(actor);
+    }
+    float frame = FIELD(float,actor,MAIN_FRAME);
+    return frame <= 122.f ? 0.f : (frame - 122.f) / 18.f;
+}
+
 /* Never infer protection from a shared motion slot alone. Axe Hopper
    joins the ground stroke at F53 or later, with its own hit end. */
 static enum CbDischargePhase discharge_phase(Word actor)
@@ -217,13 +232,13 @@ static void air_hit(Word actor, float frame)
     bool own_hit = air_hit_live && FIELD(uint16_t, actor, HIT_ID) == air_hit_id;
     Word target = own_hit ? FIELD(Word, actor, WEAPON_HIT_TARGET) : 0;
     if (target) {
-        if (!air_rumbled && !air_early && (air_index == AIR_AED || air_index == AIR_SAED)) {
+        if (!air_rumbled && (air_index == AIR_SAED || (air_index == AIR_AED && !air_early))) {
             air_rumbled = true;
             play_blade_rumble(actor, rumble_discharge);
         }
         if (air_index == AIR_SWORD && air_shell_pending && resolve_sword_phial(actor))
             air_shell_pending = false;
-        if (air_index == AIR_AED && air_shell_pending && resolve_aed_phial(actor, false))
+        if (air_index == AIR_AED && air_shell_pending && paid_attached(actor,air_over,true,false))
             air_shell_pending = false;
     }
     unsigned end = air_early ? air_motion->early_end : air_motion->hit_end;
@@ -244,7 +259,7 @@ static void air_hit(Word actor, float frame)
     air_hit_live = air_hit_started = true;
     air_shell_pending = air_index == AIR_SWORD && sword_buff_active(actor);
     if (air_index == AIR_AED && air_has_phials && FIELD(uint8_t, actor, LOADED_PHIALS)) {
-        change_phials(actor, -1);
+        air_over=change_phials(actor,-1)!=0;
         air_shell_pending = true;
     }
 }
@@ -445,8 +460,8 @@ static void commit_saed_slam(Word actor)
         air_burst_done = true;
         unsigned phials = expansion_count(actor);
         if (phials) {
-            change_phials(actor, -(int)phials);
-            start_saed_phials(actor, phials, SAED_AIR);
+            unsigned over=change_phials(actor,-(int)phials);
+            start_saed_phials(actor,phials,SAED_AIR,over);
         }
     }
 }

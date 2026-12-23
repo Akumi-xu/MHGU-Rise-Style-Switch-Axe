@@ -1,4 +1,4 @@
-崛起风格斩斧 v1.1.9-Recomp
+崛起风格斩斧 v1.2.0-Recomp
 
 MOD 功能
 
@@ -21,7 +21,7 @@ MOD 功能
 4. 装备斩斧，在装备箱的风格列表选择「崛起风格」并确认。再选该行按 A 或 X 打开替换技。L/R 切换红蓝书，A 选择和确认，B 返回。按 X 进入「斩斧设置」，选择「斩斧技能」可预览并保存等级。
 
 
-Rise-Style Switch Axe v1.1.9-Recomp
+Rise-Style Switch Axe v1.2.0-Recomp
 
 Features
 

@@ -38,8 +38,16 @@ static unsigned start_walk(Word a,unsigned id,unsigned start,unsigned blend,uint
         sa_walk_update(a,0,0,0,0,0);
     return 1;
 }
+static unsigned step_entry(unsigned id){
+    return id>=4320&&id<=4323?7:4;
+}
 static unsigned walk_exit(Word a,const struct Node *s,float f){
     bool moving=H(a,0x1410)>=50;
+    /* A short tap may end during the start clip, before the loop owns
+     * neutral. Keep attack, roll and wire requests ahead of this exit. */
+    if(!moving&&combat.group==2&&evade_walk(s->id)&&!gait_loop(s->id)&&
+       !gait_stop(s->id)&&s->id!=291&&s->id!=293)
+        return start_walk(a,s->form?4315:1884,10,6,H(a,0xfec));
     const struct WalkExit *w=walk_gate(s->id,f,moving);
     if(!w)return 0;
     if(s->form&&!permitted(2,gauge(a)))return play(a,4080,0,10,false);
@@ -49,7 +57,8 @@ static unsigned walk_exit(Word a,const struct Node *s,float f){
     if(!id)id=step_start(s->form,in.yaw-origin,(BYTE(a,0x4b6)&4)!=0);
     /* Keep the sampled outgoing yaw, including partial turns (e.g. Sword
      * F14). GU steers the next strides toward the live stick. */
-    return start_walk(a,id,w->start,w->blend,origin);
+    unsigned start=gait_stop(id)&&gait_loop(s->id)?10:gait_stop(s->id)?step_entry(id):w->start;
+    return start_walk(a,id,start,w->blend,origin);
 }
 
 /* Replace only the single native roll bind during the synchronous 1:6
@@ -145,7 +154,7 @@ Word sa_walk_update(Word a,Word b,Word c,Word d,Word held,Word pressed){
         uint16_t origin=requested?walk_request.origin:H(a,0xfec);
         unsigned id=requested?walk_request.id:
             step_start(sword,intent(a,0,false).yaw-origin,(BYTE(a,0x4b6)&4)!=0);
-        unsigned start=requested?walk_request.start:0,blend=requested?walk_request.blend:10;
+        unsigned start=requested?walk_request.start:step_entry(id),blend=requested?walk_request.blend:10;
         walk_request.actor=0;
         Word result=invoke(0x2e5810,a,b,c,d);
         if(H(a,0x2506)!=2||H(a,0x250a)||H(a,0x4b4)!=(sword?0x518:0x504)||
