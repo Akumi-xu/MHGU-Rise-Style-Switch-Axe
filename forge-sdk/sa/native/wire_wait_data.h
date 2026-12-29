@@ -1,0 +1,2 @@
+enum { WIRE_WAIT_LIFT_START = 41 };
+static const float wire_wait_lift[] = {0.000000000e+00f, 1.088953950e+00f, 3.897321969e+00f, 7.737321407e+00f, 1.192120165e+01f, 1.576120108e+01f, 1.856956780e+01f, 1.965852380e+01f};

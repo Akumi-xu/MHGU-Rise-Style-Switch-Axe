@@ -1,0 +1,11 @@
+{
+  "sa": {
+    "weapon": 8,
+    "style": 21000,
+    "arts": 3,
+    "name": "崛起斩斧",
+    "version": "2.6",
+    "crate": "gumod-rise-sa",
+    "details": "以变形连段积蓄能量，使用飞翔龙剑。\\r\\n在 Forge 菜单中设置斩斧。"
+  }
+}
