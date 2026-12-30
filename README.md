@@ -1,3 +1,13 @@
+## [当前源码 / Current source · v2.7-Relink](relink/BUILD.md)
+
+`rise-sa` · [源码 / Code](relink/01_plugins/rise_switch_axe/runtime/entry.c) · [构建说明 / Build guide](relink/BUILD.md)
+
+本次更新仅同步 Relink 正式版源码和构建资料。安装包与 Release 保持原样，下方既有下载对应各自标注的版本。构建所需的游戏资源、工具链和私有输入请在本地准备。
+
+This update adds the current Relink source and build notes only. Existing packages and releases retain their listed versions. Supply the required game assets, toolchain and private inputs locally.
+
+---
+
 # 崛起斩斧 / Rise-Style Switch Axe v2.4-Recomp
 
 变形连段、剑斧切换与属性解放。 Morph combos, mode switching and Element Discharge.
