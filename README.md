@@ -1,12 +1,22 @@
-## [当前源码 / Current source · v2.7-Relink](relink/BUILD.md)
+# 曙光斩斧 / Sunbreak Switch Axe · v2.7-Relink
 
-`rise-sa` · [源码 / Code](relink/01_plugins/rise_switch_axe/runtime/entry.c) · [构建说明 / Build guide](relink/BUILD.md)
+[下载通用包 / Download ZIP](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/download/v2.7-Relink/SunbreakSwitchAxe_v2.7-Relink.zip) · [发布页 / Release](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/releases/tag/v2.7-Relink) · [构建说明 / Build](https://github.com/Akumi-xu/MHGU-Rise-Style-Switch-Axe/blob/v2.7-Relink/relink/BUILD.md)
 
-本次更新仅同步 Relink 正式版源码和构建资料。安装包与 Release 保持原样，下方既有下载对应各自标注的版本。构建所需的游戏资源、工具链和私有输入请在本地准备。
+`rise-sa` · MHGU 1.4.0 · MHGUXX-Relink
 
-This update adds the current Relink source and build notes only. Existing packages and releases retain their listed versions. Supply the required game assets, toolchain and private inputs locally.
+提供 Windows x64 与 Android ARM64 共用的 Relink 包。仅限离线单人。验证范围见随包说明，本次未重新实机测试。
+
+One Relink package supports Windows x64 and Android ARM64. Use offline in single-player. See the included guide for test coverage. No fresh device tests were run for this upload.
+
+退出游戏并备份存档和配置，停用同功能旧版。将 ZIP 合并到当前 Relink 数据根目录，保留个人设置和启用顺序。启用 `rise-sa` 后重启。卸载时停用并移出该模块和随附的专用资源。
+
+Exit the game and back up saves and settings. Disable older equivalents. Merge the ZIP into the active Relink data root, preserving personal settings and load order. Enable `rise-sa` and restart. To uninstall, disable the module and remove its folder and dedicated resources.
+
+[操作、设置与限制 / Controls, settings and limitations](docs/guide-v2.7-Relink.txt)
 
 ---
+
+## 旧版资料 / Previous versions
 
 # 崛起斩斧 / Rise-Style Switch Axe v2.4-Recomp
 
