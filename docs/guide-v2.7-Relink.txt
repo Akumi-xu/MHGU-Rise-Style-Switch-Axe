@@ -1,0 +1,59 @@
+崛起风格斩斧 v2.7-Relink · Runtime 通用包
+
+功能
+普通攻击按招式和动作帧抵抗轻硬直，受到重击仍可中断。压缩解放 F70 转轻抗，70% 减伤持续到 F72 前。属性充填反击成功后全段抗击飞，前 10 帧无敌，前 90 帧减伤 50%。
+装备铁虫丝步伐并持武时，按 ZL+X 后有 1 个动作帧可补 A 换书。换书请同时按 ZL+X+A，或先按 ZL+A 再补 X。其他虫技保留原等待。步伐按起步时的回避性能决定无敌时间，下降、无技能、+1、+2 分别为 14、28、44.8、58.8 帧，以 60 Hz 动作时钟计。
+普通属性解放和零距离解放的刺击、连打与终爆判定半径增加 10%。伤害、附着距离、压缩解放和飞翔龙剑的判定范围保持原值。
+集中和杂念会调整剑槽回复量。通常持斧按 R 时，剑槽高于 35 可变剑，35 及以下装填。闪避距离 UP 延长持武翻滚和垫步。体术影响挥斧连击、翔虫受身和空中回避的固定耐力消耗。飞燕增强跳斩、空中解放突刺和飞翔龙剑俯冲的物理伤害，起手上挑与独立瓶爆不受影响。
+按住 L 操作道具栏会取消未执行的攻击、虫技和回避预约。翔虫受身落地时按住 L，B 和 X 不触发翻滚或拔刀。打开菜单会清除受击收招预约。
+近景高出力和解放的光团会随屏幕占比和重叠程度收敛。属性充填反击保留两段蓝光、火花和柔边。瓶色、刃轨、喷流和弹壳仍沿用原来的素材与时序。
+持武侧跳和剑形态前后短跳按短步削减异常，完整翻滚和先驱按翻滚档结算。招式在生效前被打断，不会在下一招补扣。浅水里的短步不会直接灭火。
+疾翔或空中悬停后推方向按 B，成功空中回避时削减属性异常和爆破粉尘。铁虫丝步伐、斩击充能不额外结算。
+收刀后原地按 B 蹲下可止住裂伤。起身会重置当前一层的计时，已消退的层数保留。泡沫由 GU 自行处理。
+高出力剑斧电弧和反击火花按瓶种显示。强属性瓶追击先蓄绿光，再按火、水、雷、龙、冰、毒、麻痹、睡眠或爆破显示爆点。镜头靠近或拉远时，各层按原作距离淡入淡出。
+武器精细特效覆盖拔收刀与变形火花、刃轨与高出力电弧、喷流材质、专属虫丝和实体弹壳。通用翻滚、扬尘和环境效果沿用 GU。请同时覆盖两个目录，更新通用虫丝资源、efx 素材、图集和双端运行库。请勿混用旧选择表或旧图集，否则会跳过武器特效。
+加入崛起风格斩斧、剑斧变形、高出力、属性充填反击、疾翔和受身。装备斩斧后在装备箱选择崛起风格，在风格设置中调整替换技和按键。解放爆光、加压喷射、高出力电弧、反击、变形火花和刀刃尾迹取自曙光。装填、斩击充能与强化敲打会抛出实体弹壳。斩击充能的绿光沿武器表面扫过。金刚连斧的牵引线与绕身虫丝分开发射。保留 GU 通用移动和独立命中反馈，省略背景折射。
+捂耳、风压、震地、受击与起身末段分别记住仍按住的有效按键。松开一个键不取消其他键，过期按键不再参与合招。
+翔虫落地时，预按的翻滚在可回避时判定一次。如果当时耐力不足，恢复耐力后需重新按 B。
+挥斧末段可预约下一段的虫技或疾替。预按普通变形时，开窗前再推杆可在招式允许范围内转向。松杆仍保留起初方向，前进和后退变形按按键时选招。
+平地收刀跑动中持续反推时，普通跑和冲刺采用各自的减速转身节奏。
+地面连段同时按攻击、变形或回避时，按当前招式的有效窗口与派生顺序选招。自然收招末段的预约区分斧、剑待机。
+斧、剑和收刀分别使用对应的受击恢复动作。捂耳后可在恢复末段按住攻击接招。跨台阶时继续推杆可以接跑，坡上会调整双脚姿势。
+疾替受理、金刚连斧出招与属性充填反击释放时有专用提示。翔虫自然恢复时飞回手腕，闪光并响一声。先驱不额外添加手绘线。空中悬停、剑形态电流、解放喷射和飞翔龙剑挂标都有对应音效。
+
+安装
+1. 适用于 MHGU 1.4.0 和支持原生 ABI 17、ARM 回调、HUD 与 ARC 合并的 Relink。斩击充能在支持 #46 的版本上使用武器表面轮廓，旧宿主保留逐顶点近似。特效需要 Relink 的场景图集与绘制接口。e71f45d 在复杂场景会简化喷流网格，支持索引绘制（#39）的版本可保留更多细节。缺少场景接口、素材不完整或绘制失败时会跳过相应武器画面。旧武器光效已移除。Android ARM64 需 Android 10 或以上，且 Relink 须包含安卓原生加载和按平台选库支持（#16、#18）。旧版 fbe6965a-native 不适用。v2.4 在 Retroid Pocket 5（Android 13、1600×900、目标 60 帧）上做过单人受控测试。保留 GU 命中闪白，场景和设备会影响帧率。本版在 Windows x64 隔离任务中测试了普通攻击抗硬直、铁虫丝步伐、解放命中和四武器混装，Android ARM64 仅编译，联机未测。
+2. 退出游戏，备份旧斩斧。使用旧 Forge 版时先将旧斩斧目录移出 mods，避免遗留 NRO。已有 Runtime 版可直接合并覆盖。保留存档与 rise_common_a.bin、rise_common_b.bin。
+3. 将压缩包根目录的 mods 和 runtime_mods 一起解压到当前 Relink 数据根目录（与 mhguxx-relink.ini 同级）。合并同名文件夹，覆盖包内同名文件。完整保留 runtime_mods/rise-sa/efx 和两个平台的库，无需手选。
+4. 启用 RiseSwitchAxe 和 rise-sa。使用启用列表时，在 runtime_mods/enabled.txt 单独一行追加 rise-sa，已有则跳过，保留其他条目。自动加载的版本确认未停用即可。重启游戏。
+5. 卸载时先切回公会风格并退出，移出 mods/RiseSwitchAxe 和 runtime_mods/rise-sa，移除启用列表里的 rise-sa。
+
+Rise-Style Switch Axe v2.7-Relink · Universal Runtime package
+
+Features
+Regular attacks resist light flinches during move-specific windows. Heavy hits can still interrupt them. Compressed Finishing Discharge switches to light resistance at F70 and retains 70% damage reduction until F72. A successful Elemental Burst Counter resists knockback throughout, with 10 frames of invulnerability and 90 frames of 50% damage reduction.
+With Wire Step equipped and the weapon drawn, pressing ZL+X leaves one action frame to add A for a scroll swap. Press all three together or lead with ZL+A for a wider margin. Other Silkbinds keep their previous timing. Wire Step samples Evasion at startup. Evasion Down, no skill, +1 and +2 grant 14, 28, 44.8 and 58.8 frames of invulnerability on a 60 Hz action clock.
+Element Discharge and Zero Sum Discharge gain 10% radius on thrusts, repeated hits and finishing blasts. Damage and attachment distance are unchanged. Compressed Finishing Discharge and Soaring Wyvern Blade keep their original reach.
+Focus and Distraction affect Switch Gauge recovery. With normal gauge costs in Axe Mode, R morphs above 35 gauge and reloads at 35 or below. Evade Extender lengthens rolls and hops with the weapon drawn. Constitution affects the fixed stamina costs of Wild Swing, Wirefall and midair evades. Airborne boosts physical damage on jumping slashes, aerial discharge thrusts and the dive of Soaring Wyvern Blade. Its rising slash and separate phial explosions receive no such bonus.
+Holding L for the item bar cancels queued attacks, Silkbinds and evades. While L is held, B and X do not trigger a roll or draw on Wirefall landing. Opening a menu cancels queued hit recovery inputs.
+Close-up amped effects and discharge flashes adjust to their screen size and overlap. The Elemental Burst Counter retains its two blue pulses, sparks and soft edges. Phial colors, blade trails, jets and ejected casings keep their materials and timing.
+Drawn sidesteps and short sword hops reduce blights and blast by one native step. Full rolls and Swap Evades use the roll amount. Interrupted moves do not carry pending reductions forward. Short steps in shallow water do not instantly extinguish fire.
+After a Wiredash or while hanging, press B with a direction to perform a midair evade. Its successful start reduces blights and blast once. Wire Step and Switch Charger do not gain an extra reduction.
+Sheathe and press B while standing still to crouch and recover from bleeding. Standing up resets the current interval while preserving completed recovery stages. GU handles bubbles.
+Amped sword and axe arcs and counter sparks follow the equipped phial. Element Phial follow-ups start green and burst in the weapon's fire, water, thunder, dragon, ice, poison, paralysis, sleep or blast colour. Each layer uses its authored camera fade where available.
+Detailed weapon effects include draw and sheathe sparks, morph sparks, blade trails, Amped State arcs, animated jets, skill-specific silk and ejected cartridges. General rolls, dust and scenery use GU effects. Replace both folders together to update the shared wire archive, efx data, atlas and both libraries. An older effects table or atlas will disable the weapon visuals.
+Adds Rise-style Switch Axe combat, morph attacks, Amped State, Elemental Burst Counter, Wiredash and Wirefall. Equip a Switch Axe and select Rise Style at the Item Box. Adjust switch skills and controls in the style settings. Sunbreak effects cover discharge flashes, pressure jets, Amped State arcs, counters, morph sparks and blade trails. Reload, Switch Charger and Heavy Slam eject a modelled cartridge. Switch Charger lights the weapon surface. Invincible Gambit uses separate tether and body effects. GU handles common movement and independent hit effects. Background refraction is omitted.
+During the last moments of recovery from roars, wind pressure, tremors, hits and knockdowns, each held input expires separately. Releasing one button keeps the others, and an expired press cannot form a chord.
+A buffered roll after a Wirebug landing is checked once when the roll window opens. If stamina is too low, press B again after it recovers.
+Late Wild Swing inputs can carry a Silkbind or Switch Skill Swap into the next swing. Steer a buffered normal morph as its window opens, or release the stick to keep the initial aim. Forward and backward morphs retain the move selected on press.
+On level ground, reversing a sustained sheathed run or sprint now uses a separate braking and turning rhythm for each gait.
+Simultaneous attack, morph and evade presses follow the active move’s valid branches. Late inputs at natural recovery respect the next axe or sword stance.
+Hit recovery follows the active axe, sword or sheathed stance. Hold a new attack input near the end of roar recovery to follow up. Keep moving on landing to resume running. Foot placement adapts to slopes.
+Sound cues mark Switch Skill Swap, the start of Invincible Gambit and the release of Elemental Burst Counter. A recovering Wirebug trails back to the wrist, flashes and chimes when ready. Swap Evade has no extra hand-drawn trail. Midair Stops, sword current, discharge jets and Soaring Wyvern Blade marks have dedicated sounds.
+
+Installation
+1. Requires MHGU 1.4.0 and Relink with native ABI 17, ARM callbacks, HUD support and ARC merging. Switch Charger uses surface rim lighting on builds with #46 and a vertex approximation on older builds. Sunbreak visuals require the Relink scene atlas and submission interfaces. On e71f45d, complex effects can use simpler jet meshes. Indexed submission (#39) retains more detail. Missing assets or scene support and rejected draws skip weapon effects. Legacy weapon effects have been removed. Android ARM64 requires Android 10 or newer and a Relink build with Android native loading and platform selection (#16 and #18). The old fbe6965a-native build is incompatible. Controlled single-player testing of v2.4 used a Retroid Pocket 5 running Android 13 at 1600×900 with a 60 fps target. GU hit flashes are retained. Frame rates vary by scene and device. Isolated Windows x64 quests covered regular attack flinch resistance, Wire Step, discharge hits and a four-weapon setup. The current Android ARM64 build was compiled only. Multiplayer is untested.
+2. Close the game and back up the old mod. For Forge installations, move the old Switch Axe folder outside mods first to remove the legacy NRO. Existing Runtime installations can be merged directly. Keep saves, rise_common_a.bin and rise_common_b.bin.
+3. Extract both mods and runtime_mods into the active Relink data directory beside mhguxx-relink.ini. Merge folders and overwrite matching files. Keep runtime_mods/rise-sa/efx and both libraries. Relink selects the appropriate one.
+4. Enable RiseSwitchAxe and rise-sa. If using runtime_mods/enabled.txt, add rise-sa on its own line once and keep other entries. On auto-loading builds, make sure it is enabled. Restart the game.
+5. To uninstall, select Guild Style and quit. Move mods/RiseSwitchAxe and runtime_mods/rise-sa out of the active folders and remove rise-sa from the enabled list.
